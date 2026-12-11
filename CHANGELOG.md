@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 2.5 | 9 | L'appli te prévient quand une nouvelle version est disponible |
 | 2.4 | 8 | Code mis sur GitHub (reconstruit à l'identique de la 2.3) |
 | 2.3 | 7 | Thème aux couleurs du logo (noir, rouge, blanc cassé), logo retiré de l'en-tête |
 | 2.2 | 6 | Nouveau logo : Pépito musclé, icône adaptative Android |
