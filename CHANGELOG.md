@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 2.6 | 10 | Nouvel onglet Coach : questionnaire, programme personnalisé par cycles avec progression des charges et décharge, suivi du poids et des perfs, alimentation pour prise de masse ou sèche |
 | 2.5 | 9 | L'appli te prévient quand une nouvelle version est disponible |
 | 2.4 | 8 | Code mis sur GitHub (reconstruit à l'identique de la 2.3) |
 | 2.3 | 7 | Thème aux couleurs du logo (noir, rouge, blanc cassé), logo retiré de l'en-tête |

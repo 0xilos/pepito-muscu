@@ -11,6 +11,7 @@ J=/usr/lib/android-sdk/platforms/android-23/android.jar
 OUT=build
 
 python3 make_android_html.py
+mkdir -p ../dist
 rm -rf "$OUT" && mkdir -p "$OUT/classes"
 aapt package -f -M AndroidManifest.xml -S res -A assets -I "$J" -F "$OUT/base.apk"
 javac --release 8 -nowarn -classpath "$J" -d "$OUT/classes" $(find src -name '*.java')

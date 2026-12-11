@@ -12,6 +12,13 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
 - **Minuteur de repos** : démarre tout seul après chaque série, avec son et vibration.
 - **Historique** : durée, nombre de séries et volume de chaque séance.
 - **Progrès** : charge max, 1RM estimé, courbe d'évolution et records 🏆 par exercice.
+- **Coach** 🎯 : un questionnaire (objectif, niveau, perfs, dispo, matériel, douleurs) et un programme sur mesure qui évolue par cycles :
+  - 10 à 20 séries par muscle et par semaine, chaque muscle 2 fois par semaine ;
+  - effort mesuré en « reps en réserve », de plus en plus intense au fil du cycle, puis une semaine de décharge ;
+  - progression double : la charge conseillée monte quand tu atteins le haut de la fourchette de reps ;
+  - exercices qui changent à chaque cycle, volume ajusté par un bilan de fin de cycle ;
+  - suivi du poids et des perfs ;
+  - alimentation (calories, protéines, glucides, lipides) pour une prise de masse, une sèche ou un maintien, ajustée selon l'évolution de ton poids.
 - **Compte cloud** (email + mot de passe) : tout est sauvegardé automatiquement. Sur un autre téléphone, tu te connectes et tu retrouves tout.
 - Fonctionne sans réseau : la synchro se fait au retour d'internet.
 
