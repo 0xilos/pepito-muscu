@@ -1,0 +1,8 @@
+# La clé de signature ne doit jamais être publiée
+*.jks
+*.keystore
+key.b64
+# Fichiers de compilation temporaires
+android/build/
+# Généré à partir de web/index.html par android/make_android_html.py
+android/assets/index.html

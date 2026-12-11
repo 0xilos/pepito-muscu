@@ -1,0 +1,46 @@
+# 🏋️ Pepito Muscu
+
+Appli Android pour noter ses programmes et ses charges de musculation, le plus simplement possible.
+
+**📥 Télécharger l'appli : [dist/PepitoMuscu.apk](dist/PepitoMuscu.apk)**
+Ouvre le fichier sur ton téléphone Android et appuie sur *Installer*. Pour une mise à jour, installe la nouvelle version par-dessus : tes données restent.
+
+## Fonctionnalités
+
+- **Programmes** : jours (Push, Pull, Legs…), exercices, séries, répétitions et temps de repos en minutes. Modèle Push / Pull / Legs prêt à l'emploi.
+- **Séance** : charges et répétitions de la dernière fois pré-remplies, tu coches ✓ chaque série. Le prochain jour à faire est indiqué « À suivre ».
+- **Minuteur de repos** : démarre tout seul après chaque série, avec son et vibration.
+- **Historique** : durée, nombre de séries et volume de chaque séance.
+- **Progrès** : charge max, 1RM estimé, courbe d'évolution et records 🏆 par exercice.
+- **Compte cloud** (email + mot de passe) : tout est sauvegardé automatiquement. Sur un autre téléphone, tu te connectes et tu retrouves tout.
+- Fonctionne sans réseau : la synchro se fait au retour d'internet.
+
+## Organisation du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `web/index.html` | **Le code de l'appli** (une seule page HTML/JS). C'est ce fichier qu'on modifie. |
+| `android/` | Le conteneur Android : manifeste, code Java (WebView), icônes, SDK Firebase et scripts de compilation. |
+| `android/make_android_html.py` | Fabrique la version Android à partir de `web/index.html` (ajoute le compte Firebase). |
+| `android/make_icons.py` | Génère les icônes à partir de `logo/logo-source.png`. |
+| `android/build.sh` | Compile et signe l'APK dans `dist/`. |
+| `dist/PepitoMuscu.apk` | La dernière version à installer. |
+| `logo/` | Le logo et le dessin d'origine de Pépito. |
+| `CHANGELOG.md` | L'historique des versions. |
+
+## Cloud (Firebase)
+
+- Projet Firebase `pepito-muscu` : authentification email/mot de passe et base Firestore (Europe, `eur3`).
+- Données : `users/{uid}/docs/{programs | active | m_AAAA-MM}`. Chaque document a un champ `updatedAt`, et à la connexion le plus récent l'emporte.
+- Règles de sécurité : chaque compte ne lit et n'écrit que ses propres données.
+
+La clé `apiKey` visible dans le code n'est pas un secret : elle identifie seulement le projet. Ce sont les règles Firestore qui protègent les données.
+
+## Compiler
+
+```bash
+sudo apt-get install -y android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange
+KEYSTORE=~/pepito-muscu-key.jks KEYPASS=... android/build.sh
+```
+
+⚠️ La **clé de signature n'est pas dans ce dépôt**, et c'est voulu. Il faut toujours signer avec la même clé, sinon Android refuse d'installer la mise à jour par-dessus l'ancienne version.

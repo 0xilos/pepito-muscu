@@ -1,0 +1,12 @@
+# Historique des versions
+
+| Version | Code | Changements |
+|---|---|---|
+| 2.4 | 8 | Code mis sur GitHub (reconstruit à l'identique de la 2.3) |
+| 2.3 | 7 | Thème aux couleurs du logo (noir, rouge, blanc cassé), logo retiré de l'en-tête |
+| 2.2 | 6 | Nouveau logo : Pépito musclé, icône adaptative Android |
+| 2.1 | 5 | Temps de repos choisi en minutes |
+| 2.0 | 4 | Compte email + mot de passe et sauvegarde cloud Firebase |
+| 1.2 | 3 | Suggestions d'exercices qui s'affichent sous le champ (correction de la liste qui s'ouvrait par-dessus l'écran) |
+| 1.1 | 2 | Renommée « Pepito Muscu » |
+| 1.0 | 1 | Première version « Carnet Muscu » |
