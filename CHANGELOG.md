@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 3.0 | 14 | Prix Carrefour relevés sur carrefour.fr, mis à jour automatiquement (prix.json) ; conseils sur les compléments (créatine, whey, vitamine D, oméga-3, caféine) avec leurs prix |
 | 2.9 | 13 | Alimentation : prix approximatifs des ingrédients, coût de chaque repas, de la journée et du mois, astuces pour payer moins |
 | 2.8 | 12 | Alimentation : journée type avec plats simples, quantités calculées sur tes calories, horaires et conseils autour de la séance |
 | 2.7 | 11 | Coach : tu décris le physique que tu veux (style + texte libre), le coach en tire tes priorités ; durée du programme, date de fin et feuille de route |

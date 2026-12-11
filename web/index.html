@@ -117,6 +117,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::after{
 .macros span:first-child{border-color:var(--acc);color:#fff}
 .macros .eur{border-color:#3d6b4f;color:#9fe0b5}
 .nw{white-space:nowrap}
+.prod{display:block;font-size:11px;color:var(--mut);margin-top:2px}.stars{color:#f5b942;letter-spacing:1px}.tag2{display:inline-block;margin-top:4px;color:var(--acc);font-weight:600}
 .budget{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.budget div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}.budget b{display:block;font-size:17px;color:#9fe0b5}.budget small{font-size:11px}
 .macros.total{margin-top:14px;padding-top:12px;border-top:2px solid var(--acc)}
 .meal details summary{color:var(--acc);font-size:14px;cursor:pointer;margin-top:6px}
@@ -871,8 +872,58 @@ const CO_DAY={
  4:[['Petit-déjeuner','7 h – 8 h','matin',0.25],['Déjeuner','12 h – 13 h','repas',0.30],['Collation','16 h – 17 h (ou avant la séance)','collation',0.15],['Dîner','19 h – 20 h','repas',0.30]],
  5:[['Petit-déjeuner','7 h','matin',0.20],['Collation','10 h','collation',0.10],['Déjeuner','12 h 30','repas',0.30],['Collation','16 h 30 (ou après la séance)','collation',0.15],['Dîner','20 h','repas',0.25]]
 };
-// prix moyens en supermarché (marques distributeur), France fin 2026, en € par kg (ou par litre)
-const CO_PRICE={avoine:2,lait:1.05,banane:1.9,oeuf:5.8,pain:4,skyr:4.5,fblanc:2.6,riz:3,pates:1.6,poulet:10,hache:12,thon:15,saumon:20,pdt:1.5,lentilles:4,legumes:3,huile:10,pb:9,fruits:7,whey:35,tortilla:6,emmental:9,tomate:2.5,miel:12,epices:0};
+// prix Carrefour (carrefour.fr) : copie embarquée de prix.json, remplacée par la dernière version en ligne quand c'est possible
+let CO_PRIX=/*PRIX*/{"maj":"2026-12-11","source":"carrefour.fr (prix en ligne, drive/livraison)","ingredients":{"avoine":{"prix":1.55,"unite":"kg","produit":"Flocons d'avoine nature Carrefour Original, 1 kg","recherche":"flocons d'avoine carrefour"},"lait":{"prix":1.01,"unite":"L","produit":"Lait demi-écrémé Carrefour Classic', 6 × 1 L","recherche":"lait demi ecreme carrefour"},"banane":{"prix":1.99,"unite":"kg","produit":"Bananes Cavendish vrac","recherche":"bananes"},"oeuf":{"prix":4.36,"unite":"kg","produit":"Œufs frais poules au sol Carrefour Classic', boîte de 20 (0,24 € l'œuf)","recherche":"oeufs frais carrefour"},"pain":{"prix":2.12,"unite":"kg","produit":"Pain de mie complet tranché Carrefour Classic', 825 g","recherche":"pain de mie complet carrefour"},"skyr":{"prix":3.12,"unite":"kg","produit":"Skyr 0 % nature Carrefour Sensation, 850 g","recherche":"skyr nature carrefour"},"fblanc":{"prix":1.85,"unite":"kg","produit":"Fromage blanc nature 0 % Carrefour Classic', pot de 1 kg","recherche":"fromage blanc 0% carrefour"},"riz":{"prix":2.59,"unite":"kg","produit":"Riz basmati long Carrefour Extra, 1 kg","recherche":"riz basmati carrefour"},"pates":{"prix":1.35,"unite":"kg","produit":"Pâtes fusilli Carrefour Classic', 1 kg","recherche":"pates carrefour classic"},"poulet":{"prix":12.69,"unite":"kg","produit":"Filets de poulet blanc Carrefour Classic', 1 kg","recherche":"filet de poulet carrefour"},"hache":{"prix":18.48,"unite":"kg","produit":"Steaks hachés pur bœuf 5 % surgelés Carrefour Extra","recherche":"steak haché 5% carrefour"},"thon":{"prix":12.79,"unite":"kg","produit":"Thon entier au naturel Carrefour Classic', 140 g","recherche":"thon au naturel carrefour"},"saumon":{"prix":22.28,"unite":"kg","produit":"Pavés de saumon Atlantique Carrefour Extra, 4 × 115 g","recherche":"pavés de saumon carrefour"},"pdt":{"prix":1.24,"unite":"kg","produit":"Pommes de terre four/purée Filière Qualité Carrefour, 2 kg","recherche":"pommes de terre carrefour"},"lentilles":{"prix":3.58,"unite":"kg","produit":"Lentilles corail Carrefour Classic', 500 g","recherche":"lentilles corail"},"legumes":{"prix":1.85,"unite":"kg","produit":"Haricots verts extra-fins surgelés Carrefour Classic', 1 kg","recherche":"haricots verts surgeles carrefour"},"huile":{"prix":7.65,"unite":"L","produit":"Huile d'olive vierge extra Carrefour Extra, 1 L","recherche":"huile d'olive vierge extra carrefour"},"pb":{"prix":9.29,"unite":"kg","produit":"Beurre de cacahuètes sans sucres ni sel ajoutés, 350 g","recherche":"beurre de cacahuète"},"fruits":{"prix":7.78,"unite":"kg","produit":"Fruits rouges surgelés Carrefour Classic', 500 g","recherche":"fruits rouges surgelés carrefour"},"whey":{"prix":34.06,"unite":"kg","produit":"Pure Whey Eafit, 850 g","recherche":"whey protéine"},"tortilla":{"prix":5.28,"unite":"kg","produit":"Galettes tortillas de blé Carrefour Sensation","recherche":"tortillas carrefour"},"emmental":{"prix":7.98,"unite":"kg","produit":"Emmental râpé fondant Carrefour Classic', 500 g","recherche":"emmental râpé carrefour"},"tomate":{"prix":3.48,"unite":"kg","produit":"Coulis de tomates Carrefour Extra, 400 g","recherche":"coulis de tomate carrefour"},"miel":{"prix":6.3,"unite":"kg","produit":"Miel de fleurs Carrefour Classic', 500 g","recherche":"miel carrefour"}},"complements":{"creatine":{"prix":14.99,"prixKg":49.97,"dose":3,"produit":"Créatine monohydrate en poudre Carrefour Sensation (≈ 300 g)","recherche":"créatine carrefour"},"whey":{"prix":28.95,"prixKg":34.06,"dose":30,"produit":"Pure Whey Eafit, 850 g","recherche":"whey protéine"},"vitd":{"prix":18.89,"prixUnite":0.315,"dose":1,"produit":"Vitamine D3 2000 UI, 60 gélules","recherche":"vitamine d3"},"omega3":{"prix":11.29,"prixUnite":0.125,"dose":2,"produit":"Oméga 3, 90 capsules","recherche":"oméga 3 complément"}}}/*FIN_PRIX*/;
+const CO_PRICE={epices:0};
+const CO_PRIX_URL='https://raw.githubusercontent.com/0xilos/pepito-muscu/main/prix.json';
+function coApplyPrix(d){if(!d||!d.ingredients)return;CO_PRIX=d;Object.entries(d.ingredients).forEach(([k,v])=>{if(typeof v.prix==='number')CO_PRICE[k]=v.prix})}
+coApplyPrix(CO_PRIX);
+try{const c=JSON.parse(localStorage.getItem('pm-prix')||'null');if(c&&c.maj>CO_PRIX.maj)coApplyPrix(c)}catch(e){}
+function coLoadPrix(){
+  if(!window.fetch)return;
+  fetch(CO_PRIX_URL+'?t='+new Date().toISOString().slice(0,10),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.ingredients||!(d.maj>=CO_PRIX.maj))return;
+    const changed=d.maj!==CO_PRIX.maj;coApplyPrix(d);try{localStorage.setItem('pm-prix',JSON.stringify(d))}catch(e){}
+    if(changed&&tab==='coach')render();
+  }).catch(()=>{});
+}
+const fmtMaj=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const CO_SUPPS=[
+ {id:'creatine',n:'Créatine monohydrate',stars:3,prio:'Le plus utile',
+  why:'Le complément le plus étudié en musculation : plus de force, quelques reps en plus par série et une meilleure prise de muscle à long terme. Sans danger aux doses conseillées pour une personne en bonne santé.',
+  how:'3 à 5 g par jour, tous les jours (même les jours de repos), à n\'importe quel moment, dans de l\'eau ou ton shaker. Pas besoin de « phase de charge ». Les effets se voient après 3-4 semaines.',
+  note:'Tu peux prendre 1 kg en quelques semaines : c\'est de l\'eau stockée dans le muscle, pas du gras.'},
+ {id:'whey',n:'Whey (protéine en poudre)',stars:2,prio:'Pratique, pas obligatoire',
+  why:'Ce n\'est pas magique : c\'est de la protéine de lait, comme dans le fromage blanc. Elle aide seulement si tu n\'arrives pas à atteindre tes protéines avec la nourriture.',
+  how:'1 dose (30 g ≈ 23 g de protéines) par jour si besoin, après la séance ou en collation.',
+  note:'Le fromage blanc 0 % de Carrefour revient moins cher pour la même quantité de protéines.'},
+ {id:'vitd',n:'Vitamine D3',stars:2,prio:'Utile en hiver',
+  why:'Joue sur les os, les muscles et l\'immunité. On en fabrique grâce au soleil : d\'octobre à mars, en Haute-Savoie, on en manque souvent.',
+  how:'1 gélule de 1000 à 2000 UI par jour avec un repas, d\'octobre à mars.',
+  note:'Le mieux est d\'en parler à ton médecin : une prise de sang dit si tu en as besoin et à quelle dose.'},
+ {id:'omega3',n:'Oméga-3',stars:1,prio:'Si tu manges peu de poisson',
+  why:'Bons pour le cœur et le cerveau. L\'effet sur le muscle est faible. Utile surtout si tu manges du poisson gras (saumon, sardines, maquereau) moins de 2 fois par semaine.',
+  how:'1 à 2 g par jour (2 capsules) pendant un repas.',
+  note:'Deux portions de poisson gras par semaine font aussi bien, et nourrissent.'},
+ {id:'cafe',n:'Caféine (un simple café)',stars:2,prio:'Avant la séance',
+  why:'Améliore la force, l\'endurance et la concentration pendant la séance.',
+  how:'Environ 3 mg par kg, 30 à 60 min avant la séance, soit 2 tasses de café filtre pour 70 kg. Pas besoin de « pré-workout ».',
+  note:'Évite-la après 16 h : un mauvais sommeil coûte plus cher que le café ne rapporte.'}
+];
+function coSuppMonth(id){const s=(CO_PRIX.complements||{})[id];if(!s)return null;return s.prixKg?s.prixKg*s.dose/1000*30.4:s.prixUnite?s.prixUnite*s.dose*30.4:null}
+function coSuppCard(){
+  const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  return `<details class="card"><summary><b>💊 Compléments alimentaires : lesquels valent le coup ?</b></summary>
+   <small style="margin-top:6px">Aucun complément ne remplace l'alimentation, le sommeil et la progression à l'entraînement. Voici ceux qui ont des preuves solides, du plus utile au plus optionnel, avec les prix Carrefour.</small>
+   ${CO_SUPPS.map(s=>{const p=(CO_PRIX.complements||{})[s.id],m=coSuppMonth(s.id);return `<div class="meal"><div class="row"><b>${esc(s.n)}</b><span class="stars" title="niveau de preuve">${stars(s.stars)}</span></div>
+     <small class="tag2">${esc(s.prio)}</small>
+     <small style="margin-top:6px"><b style="color:var(--txt)">À quoi ça sert :</b> ${esc(s.why)}</small>
+     <small style="margin-top:4px"><b style="color:var(--txt)">Comment le prendre :</b> ${esc(s.how)}</small>
+     <small style="margin-top:4px">💡 ${esc(s.note)}</small>
+     ${p?`<div class="macros" style="margin-top:6px"><span class="eur">${euro(p.prix)} le produit</span>${m?`<span class="eur">≈ ${euro(m)} / mois</span>`:''}</div><small style="margin-top:4px">${esc(p.produit)}</small>`:s.id==='cafe'?'<div class="macros" style="margin-top:6px"><span class="eur">quelques centimes la tasse</span></div>':''}</div>`}).join('')}
+   <div class="meal"><b>❌ À éviter</b><small style="margin-top:4px">BCAA (inutiles si tu manges assez de protéines), « brûleurs de graisse », « boosters de testostérone » : pas d'effet prouvé, et parfois des produits douteux. Garde ton argent pour la nourriture.</small></div>
+   <small style="margin-top:8px">Budget conseillé : créatine seule ≈ ${euro(coSuppMonth('creatine')||0)} par mois. Avec la vitamine D en hiver ≈ ${euro((coSuppMonth('creatine')||0)+(coSuppMonth('vitd')||0))}. Si tu as un problème de santé ou un traitement, demande l'avis d'un médecin ou d'un pharmacien.</small></details>`;
+}
 const euro=x=>x.toFixed(2).replace('.',',')+' €';
 function coRecipeCost(r,f){return Object.entries(r.ing).reduce((t,[i,q])=>t+q*f/1000*CO_PRICE[i],0)+(r.ing.epices!=null?0.05:0)}
 function coMonthCost(N,meals){
@@ -913,9 +964,10 @@ function coDayCard(c,N){
    <div class="macros total"><span>Total ≈ ${tot.k} kcal</span><span>P ${tot.p} g</span><span>G ${tot.g} g</span><span>L ${tot.l} g</span></div>
    <div class="budget"><div><b>${euro(tot.e)}</b><small>cette journée</small></div><div><b>≈ ${Math.round(tot.e*30.4/5)*5} €</b><small>par mois à ce rythme</small></div><div><b>≈ ${Math.round(coMonthCost(N,meals)/5)*5} €</b><small>par mois en variant les plats</small></div></div>
    <small style="margin-top:6px">${dp<-15?'Il manque environ '+Math.abs(dp)+' g de protéines : ajoute un skyr (≈ 25 g pour 250 g) ou un shaker.':dp>60?'Tu dépasses largement tes protéines : tu peux remplacer une collation par un fruit et quelques amandes.':'Protéines dans l\'objectif 👌'}${lowFat?' Pas assez de lipides (≈ '+tot.l+' g pour '+N.fat+' g visés) : ajoute 1 c. à soupe d\'huile d\'olive sur un plat ou une poignée d\'amandes, c\'est important pour tes hormones.':''}</small>
-   <details style="margin-top:8px"><summary>💶 Prix des ingrédients et astuces pour payer moins</summary>
-   <table style="margin-top:8px"><tr><th>Ingrédient</th><th>Prix moyen</th><th>25 g de protéines</th></tr>${Object.entries(CO_ING).filter(([i])=>CO_PRICE[i]).sort((a,b)=>a[1][0].localeCompare(b[1][0],'fr')).map(([i,d])=>`<tr><td>${esc(d[0])}</td><td class="nw">${String(CO_PRICE[i]).replace('.',',')} €/${i==='lait'||i==='huile'?'L':'kg'}</td><td class="nw">${d[2]>=5?euro(25/d[2]*100/1000*CO_PRICE[i]):'–'}</td></tr>`).join('')}</table>
-   <small style="margin-top:8px">Prix moyens en supermarché avec les marques distributeur, fin 2026. Compte 10 à 20 % de moins chez Lidl ou Aldi, et nettement plus en bio. La dernière colonne montre combien coûtent 25 g de protéines avec chaque aliment : les lentilles, l'avoine, le fromage blanc, le skyr et la whey sont les moins chers. Le poulet en gros sachet surgelé et les œufs restent corrects.<br>
+   <details style="margin-top:8px"><summary>💶 Prix Carrefour des ingrédients et astuces pour payer moins</summary>
+   <small style="margin-top:6px">Prix relevés sur carrefour.fr le <b style="color:var(--txt)">${fmtMaj(CO_PRIX.maj)}</b>, mis à jour automatiquement quand l'appli a internet.</small>
+   <table style="margin-top:8px"><tr><th>Ingrédient</th><th>Prix</th><th>25 g de protéines</th></tr>${Object.entries(CO_ING).filter(([i])=>CO_PRICE[i]).sort((a,b)=>a[1][0].localeCompare(b[1][0],'fr')).map(([i,d])=>`<tr><td>${esc(d[0])}${(CO_PRIX.ingredients||{})[i]?`<small class="prod">${esc(CO_PRIX.ingredients[i].produit)}</small>`:''}</td><td class="nw">${String(CO_PRICE[i]).replace('.',',')} €/${i==='lait'||i==='huile'?'L':'kg'}</td><td class="nw">${d[2]>=5?euro(25/d[2]*100/1000*CO_PRICE[i]):'–'}</td></tr>`).join('')}</table>
+   <small style="margin-top:8px">Ce sont les prix en ligne (drive et livraison) des produits Carrefour les moins chers dans chaque catégorie. En magasin, ils peuvent varier un peu selon ta ville et les promos. La dernière colonne montre combien coûtent 25 g de protéines avec chaque aliment : les lentilles, le fromage blanc, les œufs, l'avoine et le skyr sont les moins chers chez Carrefour.<br>
    • Achète le poulet en sachet surgelé de 1 kg et le riz, les pâtes et l'avoine en grand format.<br>• Les légumes surgelés coûtent moins cher que les frais, avec autant de vitamines.<br>• Cuisine en lot le dimanche (poulet-riz, bolognaise, dahl) pour 3-4 repas.<br>• La whey n'est pas obligatoire : 250 g de fromage blanc apportent ≈ 19 g de protéines pour ≈ 0,65 €.</small></details>
    <small style="margin-top:6px"><b style="color:var(--txt)">Autour de la séance :</b> mange un repas avec des glucides 1 à 3 h avant (la collation si tu t'entraînes en fin de journée), et un repas avec des protéines dans les heures qui suivent (le dîner ou le shaker). Le jour de repos, garde la même répartition.</small></div>`;
 }
@@ -980,6 +1032,7 @@ function coFoodCard(c,N){
    <select data-f="c-phase">${Object.entries(CO_PHASES).map(([k,v])=>`<option value="${k}" ${k===N.phase?'selected':''}>${v}</option>`).join('')}</select></div></div>
   <div class="card"><b>📈 Ajustement</b><small style="margin-top:4px">${esc(A.txt)}</small>${A.adj?`<button class="btn full" data-act="c-adj" data-v="${A.adj}" style="margin-top:8px">Appliquer ${A.adj>0?'+':''}${A.adj} kcal</button>`:''}${(c.nut&&c.nut.adj)?`<small>Ajustements déjà appliqués : ${c.nut.adj>0?'+':''}${c.nut.adj} kcal</small>`:''}</div>
   ${coDayCard(c,N)}
+  ${coSuppCard()}
   <details class="card"><summary><b>🍗 Les bases pour réussir</b></summary><small style="margin-top:8px">
   ${N.phase==='masse'?'• Surplus <b>modéré</b> : manger beaucoup plus ne fait pas plus de muscle, juste plus de gras.<br>• Si la balance ne bouge pas en 2 semaines, ajoute une collation (fromage blanc + flocons d\'avoine, banane + beurre de cacahuète).<br>':''}${N.phase==='seche'?'• Les protéines sont plus hautes en sèche pour protéger tes muscles.<br>• Garde des charges lourdes à l\'entraînement : c\'est ce qui dit au corps de garder le muscle.<br>• Légumes à volonté pour avoir moins faim, et des pas quotidiens (8 000 à 10 000) plutôt que des heures de cardio.<br>':''}${N.phase==='maintien'?'• Mange autour de ta dépense, avec beaucoup de protéines : tu peux gagner un peu de muscle et perdre un peu de gras en même temps (surtout si tu débutes).<br>':''}
   • Répartis tes protéines sur ${meals} repas d'environ ${pm} g, dont un repas autour de la séance.<br>
@@ -1098,6 +1151,7 @@ $('#sheet').addEventListener('input',e=>{
 $('#view').addEventListener('change',e=>{if(e.target.dataset.f==='c-phase'&&S.coach){S.coach.nut=S.coach.nut||{};S.coach.nut.phase=e.target.value;S.coach.nut.adj=0;touch('coach');render()}});
 
 if(S.coach&&S.coach.plan&&!S.programs.some(p=>p.coach))coSyncProgram();
+coLoadPrix();
 render();
 initRemote();
 </script>

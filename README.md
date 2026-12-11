@@ -21,7 +21,8 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
   - la durée du programme (calculée d'après ton poids visé et le rythme conseillé), la date de fin et la suite ;
   - suivi du poids et des perfs ;
   - une journée type de 3 à 5 repas avec des plats simples (porridge, poulet-riz, bolognaise maison, wraps thon, dahl…), des quantités calculées sur tes calories et des horaires ;
-  - le prix approximatif des ingrédients, le coût de chaque repas et le budget nourriture du mois ;
+  - les prix Carrefour des ingrédients (relevés sur carrefour.fr, mis à jour chaque mois via `prix.json`), le coût de chaque repas et le budget nourriture du mois ;
+  - les compléments qui valent le coup (créatine, whey, vitamine D, oméga-3, caféine) : à quoi ils servent, comment les prendre, prix et coût par mois ;
   - alimentation (calories, protéines, glucides, lipides) pour une prise de masse, une sèche ou un maintien, ajustée selon l'évolution de ton poids.
 - **Compte cloud** (email + mot de passe) : tout est sauvegardé automatiquement. Sur un autre téléphone, tu te connectes et tu retrouves tout.
 - Fonctionne sans réseau : la synchro se fait au retour d'internet.
@@ -38,6 +39,7 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
 | `store.json` | La fiche de l'appli dans le Pépito Store (nom, icône, description). |
 | `.github/workflows/publier.yml` | Compile, signe et publie la Release à chaque nouvelle version. |
 | `logo/` | Le logo et le dessin d'origine de Pépito. |
+| `prix.json` | Les prix Carrefour, téléchargés par l'appli à chaque ouverture. Procédure de mise à jour : `outils/MAJ_PRIX.md`. |
 | `CHANGELOG.md` | L'historique des versions. |
 
 ## Cloud (Firebase)

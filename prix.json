@@ -1,0 +1,180 @@
+{
+  "maj": "2026-12-11",
+  "source": "carrefour.fr (prix en ligne, drive/livraison)",
+  "ingredients": {
+    "avoine": {
+      "prix": 1.55,
+      "unite": "kg",
+      "produit": "Flocons d'avoine nature Carrefour Original, 1 kg",
+      "recherche": "flocons d'avoine carrefour"
+    },
+    "lait": {
+      "prix": 1.01,
+      "unite": "L",
+      "produit": "Lait demi-écrémé Carrefour Classic', 6 × 1 L",
+      "recherche": "lait demi ecreme carrefour"
+    },
+    "banane": {
+      "prix": 1.99,
+      "unite": "kg",
+      "produit": "Bananes Cavendish vrac",
+      "recherche": "bananes"
+    },
+    "oeuf": {
+      "prix": 4.36,
+      "unite": "kg",
+      "produit": "Œufs frais poules au sol Carrefour Classic', boîte de 20 (0,24 € l'œuf)",
+      "recherche": "oeufs frais carrefour"
+    },
+    "pain": {
+      "prix": 2.12,
+      "unite": "kg",
+      "produit": "Pain de mie complet tranché Carrefour Classic', 825 g",
+      "recherche": "pain de mie complet carrefour"
+    },
+    "skyr": {
+      "prix": 3.12,
+      "unite": "kg",
+      "produit": "Skyr 0 % nature Carrefour Sensation, 850 g",
+      "recherche": "skyr nature carrefour"
+    },
+    "fblanc": {
+      "prix": 1.85,
+      "unite": "kg",
+      "produit": "Fromage blanc nature 0 % Carrefour Classic', pot de 1 kg",
+      "recherche": "fromage blanc 0% carrefour"
+    },
+    "riz": {
+      "prix": 2.59,
+      "unite": "kg",
+      "produit": "Riz basmati long Carrefour Extra, 1 kg",
+      "recherche": "riz basmati carrefour"
+    },
+    "pates": {
+      "prix": 1.35,
+      "unite": "kg",
+      "produit": "Pâtes fusilli Carrefour Classic', 1 kg",
+      "recherche": "pates carrefour classic"
+    },
+    "poulet": {
+      "prix": 12.69,
+      "unite": "kg",
+      "produit": "Filets de poulet blanc Carrefour Classic', 1 kg",
+      "recherche": "filet de poulet carrefour"
+    },
+    "hache": {
+      "prix": 18.48,
+      "unite": "kg",
+      "produit": "Steaks hachés pur bœuf 5 % surgelés Carrefour Extra",
+      "recherche": "steak haché 5% carrefour"
+    },
+    "thon": {
+      "prix": 12.79,
+      "unite": "kg",
+      "produit": "Thon entier au naturel Carrefour Classic', 140 g",
+      "recherche": "thon au naturel carrefour"
+    },
+    "saumon": {
+      "prix": 22.28,
+      "unite": "kg",
+      "produit": "Pavés de saumon Atlantique Carrefour Extra, 4 × 115 g",
+      "recherche": "pavés de saumon carrefour"
+    },
+    "pdt": {
+      "prix": 1.24,
+      "unite": "kg",
+      "produit": "Pommes de terre four/purée Filière Qualité Carrefour, 2 kg",
+      "recherche": "pommes de terre carrefour"
+    },
+    "lentilles": {
+      "prix": 3.58,
+      "unite": "kg",
+      "produit": "Lentilles corail Carrefour Classic', 500 g",
+      "recherche": "lentilles corail"
+    },
+    "legumes": {
+      "prix": 1.85,
+      "unite": "kg",
+      "produit": "Haricots verts extra-fins surgelés Carrefour Classic', 1 kg",
+      "recherche": "haricots verts surgeles carrefour"
+    },
+    "huile": {
+      "prix": 7.65,
+      "unite": "L",
+      "produit": "Huile d'olive vierge extra Carrefour Extra, 1 L",
+      "recherche": "huile d'olive vierge extra carrefour"
+    },
+    "pb": {
+      "prix": 9.29,
+      "unite": "kg",
+      "produit": "Beurre de cacahuètes sans sucres ni sel ajoutés, 350 g",
+      "recherche": "beurre de cacahuète"
+    },
+    "fruits": {
+      "prix": 7.78,
+      "unite": "kg",
+      "produit": "Fruits rouges surgelés Carrefour Classic', 500 g",
+      "recherche": "fruits rouges surgelés carrefour"
+    },
+    "whey": {
+      "prix": 34.06,
+      "unite": "kg",
+      "produit": "Pure Whey Eafit, 850 g",
+      "recherche": "whey protéine"
+    },
+    "tortilla": {
+      "prix": 5.28,
+      "unite": "kg",
+      "produit": "Galettes tortillas de blé Carrefour Sensation",
+      "recherche": "tortillas carrefour"
+    },
+    "emmental": {
+      "prix": 7.98,
+      "unite": "kg",
+      "produit": "Emmental râpé fondant Carrefour Classic', 500 g",
+      "recherche": "emmental râpé carrefour"
+    },
+    "tomate": {
+      "prix": 3.48,
+      "unite": "kg",
+      "produit": "Coulis de tomates Carrefour Extra, 400 g",
+      "recherche": "coulis de tomate carrefour"
+    },
+    "miel": {
+      "prix": 6.3,
+      "unite": "kg",
+      "produit": "Miel de fleurs Carrefour Classic', 500 g",
+      "recherche": "miel carrefour"
+    }
+  },
+  "complements": {
+    "creatine": {
+      "prix": 14.99,
+      "prixKg": 49.97,
+      "dose": 3,
+      "produit": "Créatine monohydrate en poudre Carrefour Sensation (≈ 300 g)",
+      "recherche": "créatine carrefour"
+    },
+    "whey": {
+      "prix": 28.95,
+      "prixKg": 34.06,
+      "dose": 30,
+      "produit": "Pure Whey Eafit, 850 g",
+      "recherche": "whey protéine"
+    },
+    "vitd": {
+      "prix": 18.89,
+      "prixUnite": 0.315,
+      "dose": 1,
+      "produit": "Vitamine D3 2000 UI, 60 gélules",
+      "recherche": "vitamine d3"
+    },
+    "omega3": {
+      "prix": 11.29,
+      "prixUnite": 0.125,
+      "dose": 2,
+      "produit": "Oméga 3, 90 capsules",
+      "recherche": "oméga 3 complément"
+    }
+  }
+}
