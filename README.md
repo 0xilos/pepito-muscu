@@ -20,6 +20,7 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
   - un espace pour décrire le physique que tu veux (esthétique, athlétique, massif, sec…) avec tes mots : le coach en déduit les muscles à prioriser ;
   - la durée du programme (calculée d'après ton poids visé et le rythme conseillé), la date de fin et la suite ;
   - suivi du poids et des perfs ;
+  - une journée type de 3 à 5 repas avec des plats simples (porridge, poulet-riz, bolognaise maison, wraps thon, dahl…), des quantités calculées sur tes calories et des horaires ;
   - alimentation (calories, protéines, glucides, lipides) pour une prise de masse, une sèche ou un maintien, ajustée selon l'évolution de ton poids.
 - **Compte cloud** (email + mot de passe) : tout est sauvegardé automatiquement. Sur un autre téléphone, tu te connectes et tu retrouves tout.
 - Fonctionne sans réseau : la synchro se fait au retour d'internet.
