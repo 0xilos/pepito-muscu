@@ -108,6 +108,8 @@ th{color:var(--mut);font-weight:600;font-size:12px}
 .cweeks span.ok{background:#3a1416;color:var(--txt)}.cweeks span.now{background:var(--acc);color:#fff;font-weight:700}
 .cex{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.cex:last-child{border-bottom:0}
 details.card summary{cursor:pointer;list-style:none}details.card summary::after{content:' ▾';color:var(--mut)}
+.wish{margin-top:8px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--card2);border-radius:6px;font-style:italic;font-size:14px}
+.quiz textarea{margin-top:4px}
 .quiz h3{margin:4px 0 12px;font-size:20px}
 .opts{display:flex;flex-direction:column;gap:8px}.opts.chips{flex-direction:row;flex-wrap:wrap}
 .opt{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;min-height:46px}
@@ -655,8 +657,21 @@ function coReps(goal,cat,first,meso){
   return[10,15];
 }
 function coRest(goal,cat,first){if(cat==='I')return 75;if(first)return goal==='force'?180:150;return 120}
+const CO_STYLES={esthetique:'Esthétique (épaules larges, dos en V, taille fine, abdos)',athletique:'Athlétique (fort, explosif, complet)',massif:'Massif (le plus de muscle possible)',sec:'Sec et dessiné',equilibre:'Équilibré, sans préférence'};
+const CO_STYLE_PRIO={esthetique:['epaules','dos','abdos'],athletique:['jambes','dos'],massif:['pecs','dos','jambes'],sec:['abdos'],equilibre:[]};
+const CO_KW=[['pecs',/pec|torse|poitrine/],['dos',/\bdos\b|dorsa|\ben v\b|v-?shape|v-?taper|lats?\b/],['epaules',/[ée]paule|delto|carrure/],['bras',/\bbras\b|biceps|triceps|avant-bras/],['jambes',/jambe|cuisse|quadri|ischio|mollet/],['fessiers',/fesse|fessier|glute/],['abdos',/abdo|tablette|six.?pack|ventre plat|sangle/]];
+function coParseWish(t){
+  t=String(t||'').toLowerCase();const prios=CO_KW.filter(([,re])=>re.test(t)).map(([k])=>k);
+  let style='';if(/esth[ée]ti|aesthetic|esthetic|\ben v\b|v-?shape|v-?taper/.test(t))style='esthetique';else if(/athl[ée]t|explosi|sport/.test(t))style='athletique';else if(/massif|[ée]norme|gros|volume/.test(t))style='massif';else if(/\bsec\b|dessin|d[ée]fini|perdre du ventre|maigrir|s[ée]ch/.test(t))style='sec';
+  return{prios,style};
+}
+function coPrios(P){
+  const w=coParseWish(P.wish),st=P.style||w.style||'equilibre';
+  const all=[...(P.prios||[]),...(CO_STYLE_PRIO[st]||[]),...w.prios];
+  return[...new Set(all)].slice(0,4);
+}
 function coBuildDays(c){
-  const P=c.profile,pl=c.plan,meso=pl.meso,week=pl.week,deload=coIsDeload(c);
+  const P=c.profile,pl=c.plan,meso=pl.meso,week=pl.week,deload=coIsDeload(c),PR=coPrios(P);
   const keys=CO_SPLITS[P.days],seen={};
   return keys.map((k,di)=>{
     const T=CO_T[k];seen[k]=(seen[k]||0)+1;const rep=seen[k]-1;
@@ -664,7 +679,7 @@ function coBuildDays(c){
       let sets=base;
       if(P.level==='av'&&cat==='C')sets++;
       if(P.level==='deb'&&cat==='I'&&base>2)sets--;
-      if(P.prios.includes(CO_MUSCLE[pat]))sets++;
+      if(PR.includes(CO_MUSCLE[pat]))sets++;
       sets+=pl.volAdj||0;
       if(P.goal==='seche'&&cat==='I'&&sets>2)sets--;
       if(!deload&&week>=3&&cat==='C'&&P.level!=='deb')sets++;
@@ -678,7 +693,7 @@ function coBuildDays(c){
     let guard=0;
     while(est()>P.minutes&&guard++<30){
       const iso=slots.map((s,i)=>[s,i]).filter(([s])=>s.cat==='I');
-      const drop=iso.filter(([s])=>!P.prios.includes(CO_MUSCLE[s.pat])).pop()||iso.pop();
+      const drop=iso.filter(([s])=>!PR.includes(CO_MUSCLE[s.pat])).pop()||iso.pop();
       if(drop&&drop[0].sets>1)drop[0].sets--;
       else if(drop)slots.splice(drop[1],1);
       else{const big=slots.slice().sort((a,b)=>b.sets-a.sets)[0];if(big.sets>2)big.sets--;else break}
@@ -768,6 +783,39 @@ function coNutrition(c){
   const carb=Math.max(0,Math.round((kcal-prot*4-fat*9)/4));
   return{bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,prot,fat,carb,phase,rate,rateKg,w};
 }
+function coTotalCycles(c){
+  const P=c.profile,N=coNutrition(c),W=coWeeks(P.level),w=N.w,tg=num(P.target);
+  let cyc,why;
+  if(N.phase==='masse'){
+    if(tg>w&&N.rateKg>0){const wk=(tg-w)/N.rateKg;cyc=Math.min(8,Math.max(3,Math.ceil(wk/W)));why='pour passer de '+fmtW(w)+' à '+fmtW(tg)+' kg au rythme conseillé'}
+    else{cyc=4;why='une prise de masse propre dure en général 4 à 6 mois'}
+  }else if(N.phase==='seche'){
+    if(tg&&tg<w&&N.rateKg<0){const wk=(w-tg)/Math.abs(N.rateKg);cyc=Math.min(5,Math.max(2,Math.ceil(wk/W)));why='pour descendre de '+fmtW(w)+' à '+fmtW(tg)+' kg sans perdre de muscle'}
+    else{cyc=3;why='une sèche dure en général 2 à 4 mois'}
+  }else{cyc=P.goal==='force'?4:3;why=P.goal==='force'?'4 cycles alternent blocs de force et de volume':'le temps de voir une vraie recomposition'}
+  return{cyc,weeks:cyc*W,why};
+}
+function coRoadmapCard(c){
+  const P=c.profile,pl=c.plan,W=coWeeks(P.level),T=coTotalCycles(c),total=pl.total||T.cyc,weeks=total*W;
+  const begin=new Date(pl.begin||pl.start),end=new Date(begin.getTime()+weeks*7*864e5);
+  const done=Math.min(weeks,(pl.meso-1)*W+pl.week-1+(pl.done||0)/P.days),pct=Math.round(done/weeks*100);
+  const N=coNutrition(c);
+  const next=N.phase==='masse'?'Ensuite : 1 à 2 cycles de maintien ou une mini-sèche pour affiner, puis une nouvelle prise de masse.':N.phase==='seche'?'Ensuite : 1 cycle de maintien en remontant doucement les calories, pour garder ta nouvelle silhouette, puis une prise de masse propre.':'Ensuite : le coach te proposera une prise de masse ou une sèche selon ton résultat.';
+  const fd=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  return `<div class="card"><b>🗓️ Durée de ton programme</b>
+   <div class="stats" style="margin:10px 0"><div class="stat"><b>${weeks}</b><small>semaines</small></div><div class="stat"><b>${total}</b><small>cycles de ${W} sem.</small></div><div class="stat"><b>${pct} %</b><small>accompli</small></div></div>
+   <div class="cbar"><div style="width:${pct}%"></div></div>
+   <small>Du ${fd(begin)} au <b style="color:var(--txt)">${fd(end)}</b> environ (${esc(T.why)}).</small>
+   <div class="cweeks">${Array.from({length:total},(_,i)=>`<span class="${i+1<pl.meso?'ok':i+1===pl.meso?'now':''}">C${i+1}</span>`).join('')}</div>
+   <small style="margin-top:8px">${esc(next)}</small></div>`;
+}
+function coWishCard(c){
+  const P=c.profile,w=coParseWish(P.wish),st=P.style||w.style||'equilibre',pr=coPrios(P);
+  return `<div class="card"><b>💭 Ton objectif physique</b><small style="margin-top:4px">${esc(CO_STYLES[st])}</small>
+   ${P.wish?`<div class="wish">« ${esc(P.wish)} »</div>`:''}
+   <small style="margin-top:6px">Le coach met l'accent sur : <b style="color:var(--txt)">${pr.length?pr.map(k=>CO_PRIOS[k]).join(', '):'tout le corps de façon équilibrée'}</b> (une série de plus sur ces muscles).</small>
+   <button class="link" data-act="c-edit" style="padding-left:0">Modifier ce que je veux</button></div>`;
+}
 function coDefaultPhase(goal){return goal==='seche'?'seche':goal==='recompo'?'maintien':goal==='force'?'maintien':'masse'}
 function coLastWeight(c){const l=(c.weights||[]).slice().sort((a,b)=>a.d.localeCompare(b.d));return l.length?l[l.length-1].kg:0}
 function coWeightTrend(c){
@@ -794,6 +842,7 @@ function viewCoach(){
   const P=c.profile,pl=c.plan,N=coNutrition(c),W=coWeeks(P.level),dl=coIsDeload(c);
   let h=`<h2>Coach · ${esc(CO_GOALS[P.goal].split(' (')[0])}</h2>`;
   if(pl.review)h+=coReviewCard(c);
+  h+=coWishCard(c)+coRoadmapCard(c);
   // cycle
   const pct=Math.round(((pl.week-1)+(pl.done||0)/P.days)/W*100);
   h+=`<div class="card"><div class="row"><div><b>Cycle ${pl.meso} · ${dl?'Semaine de décharge':'Semaine '+pl.week+' sur '+(W-1)}</b><small>${esc(CO_SPLITNAME[P.days])} · ${P.minutes} min · ${dl?'récupération':'effort : '+coRIR(P.level,pl.week)+' rep'+(coRIR(P.level,pl.week)>1?'s':'')+' en réserve'}</small></div></div>
@@ -861,18 +910,22 @@ function coReviewCard(c){
 
 /* ---------- questionnaire ---------- */
 let coQ=null;
-function coDefaults(){return{goal:'muscle',sex:'h',age:'',height:'',weight:'',level:'deb',perf:{},days:3,minutes:60,equip:'g',prios:[],pains:[],activity:'assis',meals:4,phase:''}}
+function coDefaults(){return{style:'equilibre',wish:'',target:'',goal:'muscle',sex:'h',age:'',height:'',weight:'',level:'deb',perf:{},days:3,minutes:60,equip:'g',prios:[],pains:[],activity:'assis',meals:4,phase:''}}
 function openCoachQuiz(edit){coQ={step:0,a:edit&&S.coach&&S.coach.profile?JSON.parse(JSON.stringify(S.coach.profile)):coDefaults(),edit:!!edit};if(edit&&S.coach.nut&&S.coach.nut.phase)coQ.a.phase=S.coach.nut.phase;renderQuiz()}
 const radio=(name,opts,cur)=>`<div class="opts">${Object.entries(opts).map(([k,v])=>`<button class="opt ${String(cur)===String(k)?'on':''}" data-act="q-set" data-k="${name}" data-v="${k}">${v}</button>`).join('')}</div>`;
 const multi=(name,opts,cur)=>`<div class="opts chips">${Object.entries(opts).map(([k,v])=>`<button class="opt ${cur.includes(k)?'on':''}" data-act="q-tog" data-k="${name}" data-v="${k}">${v}</button>`).join('')}</div>`;
 function renderQuiz(){
   const a=coQ.a,s=coQ.step,N=6;
   const steps=[
-   ()=>`<h3>Ton objectif principal</h3>${radio('goal',CO_GOALS,a.goal)}`,
+   ()=>`<h3>Ton objectif principal</h3>${radio('goal',CO_GOALS,a.goal)}
+     <label class="lbl">Le physique que tu veux</label>${radio('style',CO_STYLES,a.style)}
+     <label class="lbl">Explique avec tes mots ce que tu veux (facultatif)</label><textarea data-q="wish" rows="3" placeholder="Ex. : je veux un physique esthétique, des épaules larges et un dos en V, des abdos visibles pour l'été…">${esc(a.wish||'')}</textarea>
+     <small>Le coach repère les muscles et le style que tu cites (épaules, dos, bras, abdos, esthétique, sec…) et les met en priorité.</small>`,
    ()=>`<h3>Toi</h3>${radio('sex',{h:'Homme',f:'Femme'},a.sex)}
      <div class="qgrid"><label class="lbl">Âge<input inputmode="numeric" data-q="age" value="${esc(a.age)}" placeholder="19"></label>
      <label class="lbl">Taille (cm)<input inputmode="numeric" data-q="height" value="${esc(a.height)}" placeholder="178"></label>
-     <label class="lbl">Poids (kg)<input inputmode="decimal" data-q="weight" value="${esc(a.weight)}" placeholder="72"></label></div>`,
+     <label class="lbl">Poids (kg)<input inputmode="decimal" data-q="weight" value="${esc(a.weight)}" placeholder="72"></label></div>
+     <label class="lbl">Poids visé (facultatif) : sert à calculer la durée de ta prise de masse ou de ta sèche</label><input inputmode="decimal" data-q="target" value="${esc(a.target||'')}" placeholder="Ex. 78">`,
    ()=>`<h3>Ton niveau</h3>${radio('level',CO_LEVELS,a.level)}
      <label class="lbl">Tes perfs actuelles (facultatif) : ta meilleure série récente, charge × reps</label>
      ${CO_PERF.map(([n,k])=>`<div class="qperf"><span>${n}</span><input inputmode="decimal" data-qp="${k}" data-f2="w" value="${esc((a.perf[k]||{}).w||'')}" placeholder="kg"><span>×</span><input inputmode="numeric" data-qp="${k}" data-f2="r" value="${esc((a.perf[k]||{}).r||'')}" placeholder="reps"></div>`).join('')}
@@ -895,15 +948,17 @@ function renderQuiz(){
 }
 function quizNext(){
   const a=coQ.a;
+  if(coQ.step===1&&a.target&&!(num(a.target)>=35&&num(a.target)<=250)){$('#qerr').textContent='Poids visé invalide (laisse vide si tu n\'en as pas).';return}
   if(coQ.step===1){const age=+a.age,h=+a.height,w=num(a.weight);if(!(age>=14&&age<=90)||!(h>=120&&h<=230)||!(w>=35&&w<=250)){$('#qerr').textContent='Entre un âge, une taille (cm) et un poids (kg) valides.';return}}
   if(coQ.step<5){coQ.step++;renderQuiz();return}
-  const P={...a,age:+a.age,height:+a.height,weight:num(a.weight),days:+a.days,minutes:+a.minutes,meals:+a.meals};
+  const P={...a,wish:String(a.wish||'').trim().slice(0,500),target:num(a.target)||'',age:+a.age,height:+a.height,weight:num(a.weight),days:+a.days,minutes:+a.minutes,meals:+a.meals};
   const perf={};Object.entries(a.perf||{}).forEach(([k,v])=>{if(num(v.w)||num(v.r))perf[k]={w:num(v.w),r:num(v.r)}});P.perf=perf;delete P.phase;
   const old=S.coach,keepPlan=coQ.edit&&old&&old.plan&&old.profile.days===P.days&&old.profile.level===P.level;
   S.coach={profile:P,plan:keepPlan?old.plan:{meso:1,week:1,done:0,volAdj:0,start:new Date().toISOString()},weights:old&&old.weights||[],nut:{...(old&&old.nut||{}),phase:a.phase||coDefaultPhase(P.goal)}};
   if(!(S.coach.weights.length))S.coach.weights.push({d:new Date().toISOString().slice(0,10),kg:P.weight});
+  S.coach.plan.begin=S.coach.plan.begin||S.coach.plan.start;S.coach.plan.total=Math.max(coTotalCycles(S.coach).cyc,S.coach.plan.meso);
   coSyncProgram();touch('coach','programs');closeSheet();tab='coach';render();window.scrollTo(0,0);
-  if(!coQ||!coQ.edit)ask(`<div style="text-align:center"><div style="font-size:40px">🎯</div><b style="font-size:19px">Ton programme est prêt</b><p class="muted">${esc(CO_SPLITNAME[P.days])}, cycle de ${coWeeks(P.level)} semaines dont 1 de décharge. Les charges conseillées s'affichent à chaque séance.</p></div>`,[['C\'est parti',null]]);
+  if(!coQ||!coQ.edit)ask(`<div style="text-align:center"><div style="font-size:40px">🎯</div><b style="font-size:19px">Ton programme est prêt</b><p class="muted">${esc(CO_SPLITNAME[P.days])}. Durée : <b>${S.coach.plan.total*coWeeks(P.level)} semaines</b> (${S.coach.plan.total} cycles de ${coWeeks(P.level)} semaines, dont 1 de décharge chacun). Les charges conseillées s'affichent à chaque séance.</p></div>`,[['C\'est parti',null]]);
 }
 function coReview(){
   const c=S.coach,f=+$('#rv-fat').value,p=+$('#rv-pain').value,t=+$('#rv-time').value;
@@ -914,7 +969,9 @@ function coReview(){
   else if(f<=2&&prog>0&&!t){adj=Math.min(2,adj+1);msg='Tu progresses et tu récupères bien : le coach ajoute une série par exercice.'}
   else msg='Le volume reste le même, il te convient.';
   if(t&&f<4&&!p){adj=Math.max(-2,adj-1);msg='Séances trop longues : le coach retire une série par exercice.'}
-  c.plan={meso:c.plan.meso+1,week:1,done:0,volAdj:adj,start:new Date().toISOString()};
+  const begin=c.plan.begin||c.plan.start,total=c.plan.total||coTotalCycles(c).cyc,fin=c.plan.meso>=total;
+  c.plan={meso:c.plan.meso+1,week:1,done:0,volAdj:adj,start:new Date().toISOString(),begin,total:fin?total+2:total};
+  if(fin){coSyncProgram();touch('coach','programs');render();window.scrollTo(0,0);return ask(`<div style="text-align:center"><div style="font-size:40px">🏆</div><b style="font-size:19px">Programme terminé !</b><p class="muted">${total} cycles bouclés. ${esc(msg)} Le coach a prolongé de 2 cycles pour ne pas casser ta lancée. Tu peux aussi refaire le questionnaire pour changer de phase (prise de masse, sèche…).</p></div>`,[['Refaire le questionnaire',()=>openCoachQuiz(true)],['Continuer comme ça',null,'ghost']])}
   coSyncProgram();touch('coach','programs');render();window.scrollTo(0,0);
   ask(`<b>Cycle ${c.plan.meso} généré 🚀</b><br><small>${esc(msg)} ${lifts.length?'Progression moyenne de tes gros exercices : '+(prog>=0?'+':'')+fmtW(Math.round(prog*10)/10)+' %. ':''}Nouveaux exercices d'isolation${(c.plan.meso-1)%2===0?' et nouveaux gros exercices':''} pour relancer la progression.</small>`,[['Super',null]]);
 }

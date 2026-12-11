@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 2.7 | 11 | Coach : tu décris le physique que tu veux (style + texte libre), le coach en tire tes priorités ; durée du programme, date de fin et feuille de route |
 | 2.6 | 10 | Nouvel onglet Coach : questionnaire, programme personnalisé par cycles avec progression des charges et décharge, suivi du poids et des perfs, alimentation pour prise de masse ou sèche |
 | 2.5 | 9 | L'appli te prévient quand une nouvelle version est disponible |
 | 2.4 | 8 | Code mis sur GitHub (reconstruit à l'identique de la 2.3) |

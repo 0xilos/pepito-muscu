@@ -17,6 +17,8 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
   - effort mesuré en « reps en réserve », de plus en plus intense au fil du cycle, puis une semaine de décharge ;
   - progression double : la charge conseillée monte quand tu atteins le haut de la fourchette de reps ;
   - exercices qui changent à chaque cycle, volume ajusté par un bilan de fin de cycle ;
+  - un espace pour décrire le physique que tu veux (esthétique, athlétique, massif, sec…) avec tes mots : le coach en déduit les muscles à prioriser ;
+  - la durée du programme (calculée d'après ton poids visé et le rythme conseillé), la date de fin et la suite ;
   - suivi du poids et des perfs ;
   - alimentation (calories, protéines, glucides, lipides) pour une prise de masse, une sèche ou un maintien, ajustée selon l'évolution de ton poids.
 - **Compte cloud** (email + mot de passe) : tout est sauvegardé automatiquement. Sur un autre téléphone, tu te connectes et tu retrouves tout.
