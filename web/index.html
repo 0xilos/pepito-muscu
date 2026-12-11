@@ -115,6 +115,9 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::after{
 .meal ul{margin:4px 0 6px;padding-left:18px;font-size:14px;color:#d8d0c6}.meal li{margin:2px 0}
 .macros{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.macros span{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 7px}
 .macros span:first-child{border-color:var(--acc);color:#fff}
+.macros .eur{border-color:#3d6b4f;color:#9fe0b5}
+.nw{white-space:nowrap}
+.budget{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.budget div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}.budget b{display:block;font-size:17px;color:#9fe0b5}.budget small{font-size:11px}
 .macros.total{margin-top:14px;padding-top:12px;border-top:2px solid var(--acc)}
 .meal details summary{color:var(--acc);font-size:14px;cursor:pointer;margin-top:6px}
 .quiz h3{margin:4px 0 12px;font-size:20px}
@@ -868,6 +871,13 @@ const CO_DAY={
  4:[['Petit-déjeuner','7 h – 8 h','matin',0.25],['Déjeuner','12 h – 13 h','repas',0.30],['Collation','16 h – 17 h (ou avant la séance)','collation',0.15],['Dîner','19 h – 20 h','repas',0.30]],
  5:[['Petit-déjeuner','7 h','matin',0.20],['Collation','10 h','collation',0.10],['Déjeuner','12 h 30','repas',0.30],['Collation','16 h 30 (ou après la séance)','collation',0.15],['Dîner','20 h','repas',0.25]]
 };
+// prix moyens en supermarché (marques distributeur), France fin 2026, en € par kg (ou par litre)
+const CO_PRICE={avoine:2,lait:1.05,banane:1.9,oeuf:5.8,pain:4,skyr:4.5,fblanc:2.6,riz:3,pates:1.6,poulet:10,hache:12,thon:15,saumon:20,pdt:1.5,lentilles:4,legumes:3,huile:10,pb:9,fruits:7,whey:35,tortilla:6,emmental:9,tomate:2.5,miel:12,epices:0};
+const euro=x=>x.toFixed(2).replace('.',',')+' €';
+function coRecipeCost(r,f){return Object.entries(r.ing).reduce((t,[i,q])=>t+q*f/1000*CO_PRICE[i],0)+(r.ing.epices!=null?0.05:0)}
+function coMonthCost(N,meals){
+  return CO_DAY[meals].reduce((t,[,, slot,pct])=>{const o=coMealOptions(slot,N.phase);return t+o.reduce((s,r)=>{const f=Math.min(2.2,Math.max(0.5,N.kcal*pct/coRecipeMacros(r,1).k));return s+coRecipeCost(r,f)},0)/o.length},0)*30.4;
+}
 let coMealPick={};
 function coRecipeMacros(r,f){
   let k=0,p=0,g=0,l=0;Object.entries(r.ing).forEach(([i,q])=>{const d=CO_ING[i];k+=d[1]*q*f/100;p+=d[2]*q*f/100;g+=d[3]*q*f/100;l+=d[4]*q*f/100});
@@ -891,17 +901,22 @@ function coDayCard(c,N){
     if(coMealPick[mi]==null){let k=0;while(used.has(opts[idx].id)&&k++<opts.length)idx=(idx+1)%opts.length}
     const r=opts[idx];used.add(r.id);
     const target=N.kcal*pct,base=coRecipeMacros(r,1).k,f=Math.min(2.2,Math.max(0.5,target/base));
-    const m=coRecipeMacros(r,f);tot.k+=m.k;tot.p+=m.p;tot.g+=m.g;tot.l+=m.l;
+    const m=coRecipeMacros(r,f),cost=coRecipeCost(r,f);tot.e=(tot.e||0)+cost;tot.k+=m.k;tot.p+=m.p;tot.g+=m.g;tot.l+=m.l;
     return `<div class="meal"><div class="row"><div><b>${name}</b><small>${time} · ${Math.round(pct*100)} % de ta journée</small></div><button class="link" data-act="c-meal" data-i="${mi}" data-n="${opts.length}">↻ Autre idée</button></div>
       <div class="mealname">${esc(r.n)} <span class="muted">· ${r.min} min</span></div>
       <ul>${Object.entries(r.ing).map(([i,q])=>`<li>${esc(coIngLine(i,q*f))}</li>`).join('')}</ul>
-      <div class="macros"><span>${m.k} kcal</span><span>P ${m.p} g</span><span>G ${m.g} g</span><span>L ${m.l} g</span></div>
+      <div class="macros"><span>${m.k} kcal</span><span>P ${m.p} g</span><span>G ${m.g} g</span><span>L ${m.l} g</span><span class="eur">≈ ${euro(cost)}</span></div>
       <details><summary>Préparation</summary><small>${esc(r.how)}</small></details></div>`;
   }).join('');
   const dp=tot.p-N.prot,lowFat=tot.l<N.fat*0.7;
   return `<div class="card"><b>🍽️ Ta journée type</b><small style="margin-top:4px">Quantités calculées pour tes ${N.kcal} kcal. Appuie sur « Autre idée » pour changer de plat.</small>${rows}
    <div class="macros total"><span>Total ≈ ${tot.k} kcal</span><span>P ${tot.p} g</span><span>G ${tot.g} g</span><span>L ${tot.l} g</span></div>
+   <div class="budget"><div><b>${euro(tot.e)}</b><small>cette journée</small></div><div><b>≈ ${Math.round(tot.e*30.4/5)*5} €</b><small>par mois à ce rythme</small></div><div><b>≈ ${Math.round(coMonthCost(N,meals)/5)*5} €</b><small>par mois en variant les plats</small></div></div>
    <small style="margin-top:6px">${dp<-15?'Il manque environ '+Math.abs(dp)+' g de protéines : ajoute un skyr (≈ 25 g pour 250 g) ou un shaker.':dp>60?'Tu dépasses largement tes protéines : tu peux remplacer une collation par un fruit et quelques amandes.':'Protéines dans l\'objectif 👌'}${lowFat?' Pas assez de lipides (≈ '+tot.l+' g pour '+N.fat+' g visés) : ajoute 1 c. à soupe d\'huile d\'olive sur un plat ou une poignée d\'amandes, c\'est important pour tes hormones.':''}</small>
+   <details style="margin-top:8px"><summary>💶 Prix des ingrédients et astuces pour payer moins</summary>
+   <table style="margin-top:8px"><tr><th>Ingrédient</th><th>Prix moyen</th><th>25 g de protéines</th></tr>${Object.entries(CO_ING).filter(([i])=>CO_PRICE[i]).sort((a,b)=>a[1][0].localeCompare(b[1][0],'fr')).map(([i,d])=>`<tr><td>${esc(d[0])}</td><td class="nw">${String(CO_PRICE[i]).replace('.',',')} €/${i==='lait'||i==='huile'?'L':'kg'}</td><td class="nw">${d[2]>=5?euro(25/d[2]*100/1000*CO_PRICE[i]):'–'}</td></tr>`).join('')}</table>
+   <small style="margin-top:8px">Prix moyens en supermarché avec les marques distributeur, fin 2026. Compte 10 à 20 % de moins chez Lidl ou Aldi, et nettement plus en bio. La dernière colonne montre combien coûtent 25 g de protéines avec chaque aliment : les lentilles, l'avoine, le fromage blanc, le skyr et la whey sont les moins chers. Le poulet en gros sachet surgelé et les œufs restent corrects.<br>
+   • Achète le poulet en sachet surgelé de 1 kg et le riz, les pâtes et l'avoine en grand format.<br>• Les légumes surgelés coûtent moins cher que les frais, avec autant de vitamines.<br>• Cuisine en lot le dimanche (poulet-riz, bolognaise, dahl) pour 3-4 repas.<br>• La whey n'est pas obligatoire : 250 g de fromage blanc apportent ≈ 19 g de protéines pour ≈ 0,65 €.</small></details>
    <small style="margin-top:6px"><b style="color:var(--txt)">Autour de la séance :</b> mange un repas avec des glucides 1 à 3 h avant (la collation si tu t'entraînes en fin de journée), et un repas avec des protéines dans les heures qui suivent (le dîner ou le shaker). Le jour de repos, garde la même répartition.</small></div>`;
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act="c-meal"]');if(!t)return;const i=+t.dataset.i;coMealPick[i]=((coMealPick[i]||0)+1)%(+t.dataset.n);const y=window.scrollY;render();window.scrollTo(0,y)});
