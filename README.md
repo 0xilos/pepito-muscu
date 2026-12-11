@@ -2,8 +2,8 @@
 
 Appli Android pour noter ses programmes et ses charges de musculation, le plus simplement possible.
 
-**📥 Télécharger l'appli : [dist/PepitoMuscu.apk](dist/PepitoMuscu.apk)**
-Ouvre le fichier sur ton téléphone Android et appuie sur *Installer*. Pour une mise à jour, installe la nouvelle version par-dessus : tes données restent.
+**📥 Installer l'appli : [Pépito Store](https://0xilos.github.io/pepito-store/)** (avec mises à jour automatiques via Obtainium)
+Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos/pepito-muscu/releases/latest/download/PepitoMuscu.apk). Pour une mise à jour, installe la nouvelle version par-dessus : tes données restent.
 
 ## Fonctionnalités
 
@@ -24,7 +24,8 @@ Ouvre le fichier sur ton téléphone Android et appuie sur *Installer*. Pour une
 | `android/make_android_html.py` | Fabrique la version Android à partir de `web/index.html` (ajoute le compte Firebase). |
 | `android/make_icons.py` | Génère les icônes à partir de `logo/logo-source.png`. |
 | `android/build.sh` | Compile et signe l'APK dans `dist/`. |
-| `dist/PepitoMuscu.apk` | La dernière version à installer. |
+| `store.json` | La fiche de l'appli dans le Pépito Store (nom, icône, description). |
+| `.github/workflows/publier.yml` | Compile, signe et publie la Release à chaque nouvelle version. |
 | `logo/` | Le logo et le dessin d'origine de Pépito. |
 | `CHANGELOG.md` | L'historique des versions. |
 
@@ -44,3 +45,11 @@ KEYSTORE=~/pepito-muscu-key.jks KEYPASS=... android/build.sh
 ```
 
 ⚠️ La **clé de signature n'est pas dans ce dépôt**, et c'est voulu. Il faut toujours signer avec la même clé, sinon Android refuse d'installer la mise à jour par-dessus l'ancienne version.
+
+## Publier une nouvelle version
+
+1. Augmente `android:versionCode` (+1) et `android:versionName` dans `android/AndroidManifest.xml`.
+2. Ajoute la ligne dans `CHANGELOG.md`.
+3. `git push` : GitHub compile, signe et publie la Release. Le Pépito Store et Obtainium la voient tout seuls.
+
+Secrets du dépôt (Settings → Secrets and variables → Actions) : `KEYSTORE_B64` (la clé en base64 : `base64 -w0 ~/pepito-muscu-key.jks`) et `KEYPASS`.

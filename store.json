@@ -1,0 +1,17 @@
+{
+  "nom": "Pépito Muscu",
+  "accroche": "Ton carnet de muscu, simple et rapide",
+  "categorie": "Sport",
+  "couleur": "#e3262b",
+  "icone": "android/res/mipmap-xxxhdpi/ic_launcher.png",
+  "apk": "PepitoMuscu.apk",
+  "description": "Note tes programmes et tes charges sans prise de tête. Les charges de la dernière séance sont déjà remplies, tu coches chaque série et le minuteur de repos se lance tout seul.",
+  "fonctions": [
+    "Programmes Push / Pull / Legs prêts à l'emploi",
+    "Charges de la dernière séance pré-remplies",
+    "Minuteur de repos avec son et vibration",
+    "Historique, 1RM estimé, courbes et records",
+    "Compte cloud : tu retrouves tout sur un autre téléphone",
+    "Marche sans réseau"
+  ]
+}
