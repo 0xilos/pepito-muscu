@@ -6,3 +6,6 @@ key.b64
 android/build/
 # Généré à partir de web/index.html par android/make_android_html.py
 android/assets/index.html
+*.idsig
+# APK : publié en Release par GitHub Actions, pas dans le dépôt
+dist/
