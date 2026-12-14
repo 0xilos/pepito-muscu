@@ -86,6 +86,9 @@ nav button.live::after{content:"";position:absolute;top:7px;right:calc(50% - 16p
 .exrow .icon{width:36px}
 .hist .det{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .hist .det div{margin-bottom:6px}
+.dday.today{border-color:var(--acc)}.dname{font-size:17px}.dday .tag{background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.dmu{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border-left:3px solid var(--acc)}
+.dcd{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border-left:3px solid #f2a33a}.dcd.hard{border-left-color:#ff6a5c}.dcd.ok b{color:#9fe0b5}
 .week .wk{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .wd{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;background:var(--card2)}
 .wd.today{outline:1px solid var(--acc)}.wj{width:32px;font-weight:700;font-size:13px;color:var(--mut);padding-top:6px}.wd.today .wj{color:var(--acc)}
@@ -402,13 +405,33 @@ function weekPlan(){
   easy.forEach(s=>place(s,[...(/longue/i.test(s.t)?[i=>i>=5&&free(i)]:[]),i=>free(i),i=>!slots[i].c.length&&!slots[i].legs,i=>!slots[i].c.length,i=>true]));
   return{slots,cd,wk,ses,done};
 }
+// détail jour par jour : la muscu ET le cardio de chaque jour
+const JOURS_L=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+function cdBlock(x){
+  return `<div class="dcd ${x.ok?'ok':''} ${cdHard(x)?'hard':''}"><div class="row"><div><b>${x.ic} Cardio : ${esc(x.t)}</b><small>≈ ${x.dur} min${cdHard(x)?' · séance dure':' · facile'}</small></div><button class="btn sm ${x.ok?'':'ghost'}" data-act="cd-done" data-i="${x.i}">${x.ok?'✓ Fait':'Fait ?'}</button></div>
+    <small style="margin-top:6px;color:#d8d0c6">${esc(x.d)}</small><small class="tip" style="margin-top:6px">${esc(x.z)}</small></div>`;
+}
+function dayDetails(){
+  const W=weekPlan();if(!W)return '';
+  const today=(new Date().getDay()+6)%7;let h='<h2>Le détail de ta semaine</h2>';
+  W.slots.forEach((s,i)=>{
+    if(!s.m&&!s.c.length)return;
+    h+=`<div class="card dday ${i===today?'today':''}" id="jour-${i}"><div class="row"><b class="dname">${JOURS_L[i]}${i===today?' <span class="tag">Aujourd\'hui</span>':''}</b><small>${[s.m?'muscu':'',s.c.length?'cardio':''].filter(Boolean).join(' + ')}</small></div>`;
+    if(s.m)h+=`<div class="dmu"><b>🏋️ ${esc(s.m.name)}</b>${s.m.exercises.map(e=>`<div class="cex"><span>${esc(e.name)}</span><span class="muted">${e.sets} × ${esc(e.reps)}</span></div>`).join('')}
+      <button class="btn sm ghost" data-act="start" data-p="coach" data-d="${s.m.id}" style="margin-top:8px">Démarrer cette séance</button></div>`;
+    if(s.m&&s.c.length)h+='<small class="wn" style="display:block;margin-top:10px">⏱️ Fais la muscu d\'abord, puis le cardio (ou 6 h plus tard).</small>';
+    s.c.forEach(x=>{h+=cdBlock(x)});
+    h+='</div>';
+  });
+  return h;
+}
 function weekCard(compact){
   const W=weekPlan();if(!W)return '';
   const today=(new Date().getDay()+6)%7,muDone=S.coach.plan&&S.coach.plan.done||0;
   const nMu=W.slots.filter(s=>s.m).length,nCd=W.ses?W.ses.length:0,cdDone=W.done?W.done.length:0;
   let h=`<div class="card week"><div class="row"><div><b>🗓️ Ta semaine${nCd?' : muscu + cardio':''}</b><small>${nMu} muscu (${Math.min(muDone,nMu)} faite${muDone>1?'s':''})${nCd?` · ${nCd} cardio (${cdDone} faite${cdDone>1?'s':''})`:''}</small></div></div><div class="wk">`;
   W.slots.forEach((s,i)=>{
-    h+=`<div class="wd ${i===today?'today':''}"><span class="wj">${s.j}</span><div class="wi">`;
+    h+=`<div class="wd ${i===today?'today':''}"><span class="wj"${compact?'':` data-act="goday" data-i="${i}"`}>${s.j}</span><div class="wi">`;
     if(s.m){const ok=S.sessions.some(x=>x.programId==='coach'&&x.dayId===s.m.id&&new Date(x.date)>=weekStart(new Date()));
       h+=`<button class="wm ${ok?'ok':''}" data-act="start" data-p="coach" data-d="${s.m.id}">${ok?'✓':'🏋️'} ${esc(s.m.name)}</button>`}
     s.c.forEach(x=>{h+=`<button class="wc ${x.ok?'ok':''} ${cdHard(x)?'hard':''}" data-act="cd-open" data-i="${x.i}">${x.ok?'✓':x.ic} ${esc(x.t)} <small>${x.dur} min</small></button>`});
@@ -418,7 +441,7 @@ function weekCard(compact){
   });
   h+='</div>';
   if(!W.cd)h+=`<button class="btn ghost full" data-act="cd-start2" style="margin-top:10px">🏃 Ajouter du cardio à mon programme</button>`;
-  else if(!compact)h+=`<small style="margin-top:8px">Les séances dures (en rouge) tombent sur des jours de repos et jamais la veille des jambes. C'est une proposition : tu peux faire les séances dans l'ordre qui t'arrange, coche-les quand c'est fait.</small>`;
+  else if(!compact)h+=`<small style="margin-top:8px">Le détail de chaque jour (muscu et cardio) est juste en dessous. Les séances dures (en rouge) tombent sur des jours de repos et jamais la veille des jambes. C'est une proposition : tu peux faire les séances dans l'ordre qui t'arrange, coche-les quand c'est fait.</small>`;
   return h+'</div>';
 }
 function cdOpen(i){
@@ -668,6 +691,7 @@ document.addEventListener('click',e=>{
     case 'rest-15':rest.end-=15000;tickRest();break;
     case 'rest+15':rest.end+=15000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);tickRest();break;
     case 'reststop':stopRest();break;
+    case 'goday':{const el=document.getElementById('jour-'+t.dataset.i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break}
     case 'cd-open':cdOpen(+t.dataset.i);break;
     case 'cd-start2':tab='coach';render();openCardioQuiz(false);break;
     case 'freqp':freqP=t.dataset.p;render();break;
@@ -1164,7 +1188,7 @@ function viewCoach(){
     <button class="btn full" data-act="c-go" style="margin-top:10px">Démarrer la prochaine séance</button></div>`;
   h+=weekCard(false);
   const prog=S.programs.find(p=>p.id==='coach');
-  if(prog)h+=prog.days.map(d=>`<div class="card"><b>${esc(d.name)}</b>${d.exercises.map(e=>`<div class="cex"><span>${esc(e.name)}</span><span class="muted">${e.sets} × ${esc(e.reps)}</span></div>`).join('')}</div>`).join('');
+  h+=dayDetails();
   h+=`<details class="card"><summary><b>Comment fonctionne ton programme ?</b></summary><small style="margin-top:8px">
     • <b>Volume</b> : environ 10 à 20 séries par muscle et par semaine, ajusté à ton niveau, tes priorités et ta récupération.<br>
     • <b>Fréquence</b> : chaque muscle est travaillé 2 fois par semaine, le plus efficace d'après les études.<br>
