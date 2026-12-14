@@ -432,7 +432,8 @@ function cdToggle(i){
   if(k>=0)cd.log.splice(k,1);else{const s=cdSessions(cd,wk)[i];cd.log.push({w:wk,i,d:new Date().toISOString(),t:s.t,dur:s.dur,ic:s.ic})}
   cd.log=cd.log.slice(-300);touch('coach');const y=window.scrollY;render();window.scrollTo(0,y);
 }
-function cardioLog(){return(S.coach&&S.coach.cardio&&S.coach.cardio.log||[]).filter(l=>l.d)}
+function cardioLog(){const c=S.coach;if(!c)return[];const seen=new Set();
+  return[...(c.cardioArch||[]),...(c.cardio&&c.cardio.log||[])].filter(l=>{if(!l.d)return false;const k=l.d+'|'+l.t;if(seen.has(k))return false;seen.add(k);return true})}
 
 /* ---------- Fréquence des séances (semaine / mois / année) ---------- */
 let freqP='w';
@@ -1228,11 +1229,36 @@ function coReviewCard(c){
 /* ---------- questionnaire ---------- */
 let coQ=null;
 function coDefaults(){return{dl:'3',ddate:'',style:'equilibre',wish:'',target:'',goal:'muscle',sex:'h',age:'',height:'',weight:'',level:'deb',perf:{},days:3,minutes:60,equip:'g',prios:[],pains:[],activity:'assis',meals:4,phase:''}}
-function openCoachQuiz(edit){coQ={step:0,a:edit&&S.coach&&S.coach.profile?JSON.parse(JSON.stringify(S.coach.profile)):coDefaults(),edit:!!edit};if(edit&&S.coach.nut&&S.coach.nut.phase)coQ.a.phase=S.coach.nut.phase;renderQuiz()}
-const radio=(name,opts,cur)=>`<div class="opts">${Object.entries(opts).map(([k,v])=>`<button class="opt ${String(cur)===String(k)?'on':''}" data-act="q-set" data-k="${name}" data-v="${k}">${v}</button>`).join('')}</div>`;
+function cdQuizFields(cd){
+  if(!cd)return{cdWant:'',cdWish:'',cdGoal:'endurance',cdRef:'none',cdPalier:'',cdT5:'',cdVma:'',cdTarget:'',cdT5goal:'',cdDur:'8',cdDate:'',cdSessions:2,cdMinutes:30,cdMode:'course'};
+  return{cdWant:cd.sante?'sante':'goal',cdWish:cd.wish||'',cdGoal:cd.goal,cdRef:cd.ref||'none',cdPalier:cd.palier||'',cdT5:cd.t5||'',cdVma:cd.vmaIn||'',cdTarget:cd.target||'',cdT5goal:cd.t5goal||'',cdDur:cd.dur||'date',cdDate:cd.date||'',cdSessions:cd.sessions,cdMinutes:cd.minutes,cdMode:cd.mode};
+}
+function openCoachQuiz(edit){coQ={step:0,a:{...(edit&&S.coach&&S.coach.profile?JSON.parse(JSON.stringify(S.coach.profile)):coDefaults()),...cdQuizFields(S.coach&&S.coach.cardio)},edit:!!edit};if(edit&&S.coach.nut&&S.coach.nut.phase)coQ.a.phase=S.coach.nut.phase;renderQuiz()}
+const CD_WANT={none:'Pas de cardio pour l\'instant',sante:'Un peu, pour la santé et le souffle',goal:'J\'ai un objectif cardio précis (test, course, rando…)'};
+// repère l'objectif cardio dans ce que l'utilisateur écrit
+function cdGuessGoal(t){t=norm(t||'');return /leger|navette|palier|armee|bca|pompier|police|gendarm/.test(t)?'leger':/10 ?km|semi|marathon/.test(t)?'r10':/5 ?km/.test(t)?'r5':/montagne|rando|trail|denivele|bivouac|ski/.test(t)?'montagne':/seche|gras|maigrir|perdre/.test(t)?'gras':/souffle|endurance|essouffl|escalier/.test(t)?'endurance':''}
+function cdAFromQuiz(a){return{goal:a.cdWant==='sante'?'endurance':a.cdGoal,ref:a.cdRef,palier:a.cdPalier,t5:a.cdT5,vma:a.cdVma,target:a.cdTarget,t5goal:a.cdT5goal,dur:a.cdWant==='sante'?'12':a.cdDur,date:a.cdDate,sessions:a.cdSessions,minutes:a.cdMinutes,mode:a.cdMode,wish:a.cdWish,sante:a.cdWant==='sante'}}
+function cdValidate(a){
+  if(a.ref!=='none'&&!cdVmaFromRef(a))return 'Entre ta valeur cardio, ou choisis « Je ne sais pas ».';
+  const v=cdVmaFromRef(a);if(v&&(v<7||v>25))return 'Ta valeur cardio semble incorrecte, vérifie-la.';
+  if(a.goal==='leger'&&a.target&&!(+a.target>=1&&+a.target<=21))return 'Le palier visé doit être entre 1 et 21.';
+  if(a.dur==='date'&&!(Date.parse(a.date)>Date.now()+20*864e5))return 'Choisis une date cardio dans au moins 3 semaines.';
+  return '';
+}
+function cdBuild(a,edit,old){
+  const v=cdVmaFromRef(a),today=new Date().toISOString().slice(0,10);
+  const cd={goal:a.goal,ref:a.ref,palier:a.palier,t5:a.t5,vmaIn:a.vma,vma:v||(old&&old.vma)||0,target:a.goal==='leger'&&a.target?+a.target:0,t5goal:a.t5goal,dur:a.dur,date:a.dur==='date'?a.date:(edit&&old&&old.dur===a.dur&&old.date?old.date:new Date(Date.now()+(+a.dur)*7*864e5).toISOString().slice(0,10)),sessions:+a.sessions,minutes:+a.minutes,mode:a.goal==='leger'&&a.mode!=='course'&&a.mode!=='mix'?'mix':a.mode,
+    start:edit&&old&&old.goal===a.goal?old.start:new Date().toISOString(),log:old&&old.log||[],tests:old&&old.tests||[]};
+  if(a.wish!=null)cd.wish=String(a.wish).trim().slice(0,400);else if(old&&old.wish)cd.wish=old.wish;
+  if(a.sante)cd.sante=1;
+  if(v&&!cd.tests.some(t=>t.d===today))cd.tests.push({d:today,vma:v});
+  return cd;
+}
+function cdArchive(c){if(c&&c.cardio&&c.cardio.log&&c.cardio.log.length)c.cardioArch=[...(c.cardioArch||[]),...c.cardio.log].slice(-500)}
+const radio=(name,opts,cur)=>`<div class="opts${Object.values(opts).every(v=>String(v).length<=10)?' chips':''}">${Object.entries(opts).map(([k,v])=>`<button class="opt ${String(cur)===String(k)?'on':''}" data-act="q-set" data-k="${name}" data-v="${k}">${v}</button>`).join('')}</div>`;
 const multi=(name,opts,cur)=>`<div class="opts chips">${Object.entries(opts).map(([k,v])=>`<button class="opt ${cur.includes(k)?'on':''}" data-act="q-tog" data-k="${name}" data-v="${k}">${v}</button>`).join('')}</div>`;
 function renderQuiz(){
-  const a=coQ.a,s=coQ.step,N=6;
+  const a=coQ.a,s=coQ.step,N=7;
   const steps=[
    ()=>`<h3>Ton objectif principal</h3>${radio('goal',CO_GOALS,a.goal)}
      <label class="lbl">Le physique que tu veux</label>${radio('style',CO_STYLES,a.style)}
@@ -1254,6 +1280,23 @@ function renderQuiz(){
    ()=>`<h3>Ta dispo et ton matériel</h3><label class="lbl">Séances par semaine</label>${radio('days',{2:'2',3:'3',4:'4',5:'5',6:'6'},a.days)}
      <label class="lbl">Durée d'une séance</label>${radio('minutes',{45:'45 min',60:'1 h',75:'1 h 15',90:'1 h 30'},a.minutes)}
      <label class="lbl">Matériel</label>${radio('equip',CO_EQ,a.equip)}`,
+   ()=>{const g=cdGuessGoal(a.cdWish);return `<h3>Ton cardio</h3><label class="lbl">Tu veux faire du cardio en plus de la muscu ?</label>${radio('cdWant',CD_WANT,a.cdWant)}
+     ${a.cdWant&&a.cdWant!=='none'?`<label class="lbl">Explique tes attentes cardio avec tes mots (facultatif)</label><textarea data-q="cdWish" rows="2" placeholder="Ex. : passer le palier 12 au Luc-Léger pour l'armée en février, ne plus être essoufflé en rando, courir un 10 km…">${esc(a.cdWish||'')}</textarea>
+     ${g&&a.cdWant==='goal'&&g!==a.cdGoal?`<button class="link" data-act="q-set" data-k="cdGoal" data-v="${g}">💡 D'après ce que tu as écrit : « ${esc(CD_GOALS[g].split(' (')[0])} ». Appuie pour le choisir.</button>`:''}`:''}
+     ${a.cdWant==='goal'?`<label class="lbl">Ton objectif cardio</label>${radio('cdGoal',CD_GOALS,a.cdGoal)}`:''}
+     ${a.cdWant&&a.cdWant!=='none'?`<label class="lbl">Ton niveau actuel</label>${radio('cdRef',CD_REFS,a.cdRef)}
+     ${a.cdRef==='leger'?`<label class="lbl">Dernier palier complet<input inputmode="decimal" data-q="cdPalier" value="${esc(a.cdPalier)}" placeholder="ex. 10"></label>`:''}
+     ${a.cdRef==='5k'?`<label class="lbl">Temps sur 5 km (minutes)<input inputmode="decimal" data-q="cdT5" value="${esc(a.cdT5)}" placeholder="ex. 26"></label>`:''}
+     ${a.cdRef==='vma'?`<label class="lbl">VMA (km/h)<input inputmode="decimal" data-q="cdVma" value="${esc(a.cdVma)}" placeholder="ex. 14"></label>`:''}`:''}
+     ${a.cdWant==='goal'?`${a.cdGoal==='leger'?`<label class="lbl">Palier visé<input inputmode="numeric" data-q="cdTarget" value="${esc(a.cdTarget)}" placeholder="ex. 12"></label>`:''}
+     ${a.cdGoal==='r5'||a.cdGoal==='r10'?`<label class="lbl">Temps visé (minutes, facultatif)<input inputmode="decimal" data-q="cdT5goal" value="${esc(a.cdT5goal)}" placeholder="${a.cdGoal==='r5'?'ex. 22':'ex. 48'}"></label>`:''}
+     <label class="lbl">En combien de temps pour ton objectif cardio ?</label>${radio('cdDur',{4:'4 semaines',8:'8 semaines',12:'3 mois',16:'4 mois',date:'Une date précise (test, course…)'},a.cdDur)}
+     ${a.cdDur==='date'?`<input type="date" data-q="cdDate" value="${esc(a.cdDate)}" style="margin-top:8px">`:''}`:''}
+     ${a.cdWant&&a.cdWant!=='none'?`<label class="lbl">Séances de cardio par semaine (en plus de la muscu)</label>${radio('cdSessions',{1:'1',2:'2',3:'3',4:'4',5:'5'},a.cdSessions)}
+     <label class="lbl">Durée d'une séance de cardio</label>${radio('cdMinutes',{20:'20 min',30:'30 min',45:'45 min',60:'1 h'},a.cdMinutes)}
+     <label class="lbl">Comment tu préfères faire ton cardio</label>${radio('cdMode',CD_MODES,a.cdMode)}
+     ${a.cdWant==='goal'&&a.cdGoal==='leger'&&a.cdMode!=='course'?'<small style="color:var(--acc)">Pour le Luc-Léger, la course est indispensable : garde au moins « Course » ou « Un peu de tout ».</small>':''}
+     <small>Le coach place le cardio dans ta semaine sans gêner la muscu : séances dures les jours de repos, jamais la veille des jambes.</small>`:'<small>Tu pourras en ajouter plus tard depuis l\'onglet Coach.</small>'}`},
    ()=>`<h3>Tes priorités</h3><label class="lbl">Muscles à développer en priorité (facultatif)</label>${multi('prios',CO_PRIOS,a.prios)}
      <label class="lbl">Douleurs ou zones fragiles à ménager</label>${multi('pains',CO_PAINS,a.pains)}
      <small>Le coach évite les exercices qui sollicitent le plus ces zones. Si une douleur persiste, va voir un médecin ou un kiné.</small>`,
@@ -1271,8 +1314,11 @@ function quizNext(){
   if(coQ.step===0&&a.dl==='date'&&!(Date.parse(a.ddate)>Date.now()+13*864e5)){$('#qerr').textContent='Choisis une date dans au moins 2 semaines.';return}
   if(coQ.step===1&&a.target&&!(num(a.target)>=35&&num(a.target)<=250)){$('#qerr').textContent='Poids visé invalide (laisse vide si tu n\'en as pas).';return}
   if(coQ.step===1){const age=+a.age,h=+a.height,w=num(a.weight);if(!(age>=14&&age<=90)||!(h>=120&&h<=230)||!(w>=35&&w<=250)){$('#qerr').textContent='Entre un âge, une taille (cm) et un poids (kg) valides.';return}}
-  if(coQ.step<5){coQ.step++;renderQuiz();return}
+  if(coQ.step===4){if(!a.cdWant){$('#qerr').textContent='Dis au coach si tu veux du cardio.';return}
+    if(a.cdWant!=='none'){const e=cdValidate(cdAFromQuiz(a));if(e){$('#qerr').textContent=e;return}}}
+  if(coQ.step<6){coQ.step++;renderQuiz();return}
   const P={...a,wish:String(a.wish||'').trim().slice(0,500),target:num(a.target)||'',age:+a.age,height:+a.height,weight:num(a.weight),days:+a.days,minutes:+a.minutes,meals:+a.meals};
+  Object.keys(P).filter(k=>/^cd[A-Z]/.test(k)).forEach(k=>delete P[k]);
   const perf={};Object.entries(a.perf||{}).forEach(([k,v])=>{if(num(v.w)||num(v.r))perf[k]={w:num(v.w),r:num(v.r)}});P.perf=perf;delete P.phase;
   const oldP=S.coach&&S.coach.profile;
   if(a.dl==='date')P.deadline=new Date(a.ddate+'T12:00:00').toISOString();
@@ -1280,10 +1326,14 @@ function quizNext(){
   else{const d=new Date();d.setMonth(d.getMonth()+(+a.dl||3));P.deadline=d.toISOString()}
   const old=S.coach,keepPlan=coQ.edit&&old&&old.plan&&old.profile.days===P.days&&old.profile.level===P.level;
   S.coach={profile:P,plan:keepPlan?old.plan:{meso:1,week:1,done:0,volAdj:0,start:new Date().toISOString()},weights:old&&old.weights||[],nut:{...(old&&old.nut||{}),phase:a.phase||coDefaultPhase(P.goal)}};
+  if(old&&old.cardioArch)S.coach.cardioArch=old.cardioArch;
+  const oldCd=old&&old.cardio;
+  if(a.cdWant==='none'){if(oldCd){S.coach.cardio=oldCd;cdArchive(S.coach);delete S.coach.cardio}}
+  else S.coach.cardio=cdBuild(cdAFromQuiz(a),!!oldCd,oldCd);
   if(!(S.coach.weights.length))S.coach.weights.push({d:new Date().toISOString().slice(0,10),kg:P.weight});
   S.coach.plan.begin=S.coach.plan.begin||S.coach.plan.start;S.coach.plan.total=Math.max(coTotalCycles(S.coach).cyc,S.coach.plan.meso);
   coSyncProgram();touch('coach','programs');closeSheet();tab='coach';render();window.scrollTo(0,0);
-  if(!coQ||!coQ.edit)ask(`<div style="text-align:center"><div style="font-size:40px">🎯</div><b style="font-size:19px">Ton programme est prêt</b><p class="muted">${esc(CO_SPLITNAME[P.days])}. Durée : <b>${S.coach.plan.total*coWeeks(P.level)} semaines</b> (${S.coach.plan.total} cycles de ${coWeeks(P.level)} semaines, dont 1 de décharge chacun). Les charges conseillées s'affichent à chaque séance.</p></div>`,[['C\'est parti',null]]);
+  if(!coQ||!coQ.edit)ask(`<div style="text-align:center"><div style="font-size:40px">🎯</div><b style="font-size:19px">Ton programme est prêt</b><p class="muted">${esc(CO_SPLITNAME[P.days])}. Durée : <b>${S.coach.plan.total*coWeeks(P.level)} semaines</b> (${S.coach.plan.total} cycles de ${coWeeks(P.level)} semaines, dont 1 de décharge chacun). Les charges conseillées s'affichent à chaque séance.${S.coach.cardio?` Ton cardio (${S.coach.cardio.sessions} séance${S.coach.cardio.sessions>1?'s':''}/semaine) est placé dans ta semaine.`:''}</p></div>`,[['C\'est parti',null]]);
 }
 function coReview(){
   const c=S.coach,f=+$('#rv-fat').value,p=+$('#rv-pain').value,t=+$('#rv-time').value;
@@ -1447,7 +1497,8 @@ function viewCardio(c){
    <div class="card"><div class="row"><div><b>Semaine ${wk} sur ${W}</b><small>${taper?'Semaine du test : on allège pour être frais':deload?'Semaine allégée : on récupère':ses.length+' séance'+(ses.length>1?'s':'')+' cette semaine'}${cd.date?' · objectif le '+fmtMaj(cd.date):''}</small></div><span class="muted">${done.length}/${ses.length}</span></div>
    <div class="cbar"><div style="width:${Math.round(((wk-1)+done.length/Math.max(1,ses.length))/W*100)}%"></div></div>
    ${v?`<div class="stats" style="margin:10px 0 0"><div class="stat"><b>${fmtW(Math.round(v*10)/10)}</b><small>VMA (km/h)</small></div><div class="stat"><b>${Math.max(1,Math.round((v-8)/0.5))}</b><small>palier Luc-Léger</small></div><div class="stat"><b>${cd.target?cd.target:cd.t5goal?esc(cd.t5goal)+'′':'–'}</b><small>${cd.target?'palier visé':cd.t5goal?'temps visé':'objectif'}</small></div></div>`:''}
-   ${F?`<div class="feas ${F.cls}">${esc(F.txt)}</div>`:''}</div>`;
+   ${F?`<div class="feas ${F.cls}">${esc(F.txt)}</div>`:''}
+   ${cd.wish?`<small style="margin-top:8px">🎯 Tes attentes : « ${esc(cd.wish)} »</small>`:''}</div>`;
   if(v&&(cd.mode==='course'||cd.mode==='mix'))h+=`<div class="card"><b>Tes allures</b>
    <div class="cex"><span>🫁 Endurance (70 %)</span><span>${cdKmh(v*0.7)} · ${cdPace(v*0.7)}</span></div>
    <div class="cex"><span>📈 Seuil (85 %)</span><span>${cdKmh(v*0.85)} · ${cdPace(v*0.85)}</span></div>
@@ -1477,13 +1528,13 @@ const CD_REFS={leger:'Je connais mon palier au Luc-Léger','5k':'Je connais mon 
 const cdRadio=(name,opts,cur)=>`<div class="opts">${Object.entries(opts).map(([k,v])=>`<button class="opt ${String(cur)===String(k)?'on':''}" data-act="cq-set" data-k="${name}" data-v="${k}">${v}</button>`).join('')}</div>`;
 function openCardioQuiz(edit){
   const cd=S.coach.cardio;
-  cdQ={step:0,edit:!!edit,a:edit&&cd?{goal:cd.goal,ref:cd.ref||'none',palier:cd.palier||'',t5:cd.t5||'',vma:cd.vmaIn||'',target:cd.target||'',t5goal:cd.t5goal||'',date:cd.date||'',dur:cd.dur||'date',sessions:cd.sessions,minutes:cd.minutes,mode:cd.mode}:{goal:'endurance',ref:'none',palier:'',t5:'',vma:'',target:'',t5goal:'',date:'',dur:'8',sessions:2,minutes:30,mode:'course'}};
+  cdQ={step:0,edit:!!edit,a:edit&&cd?{goal:cd.goal,ref:cd.ref||'none',palier:cd.palier||'',t5:cd.t5||'',vma:cd.vmaIn||'',target:cd.target||'',t5goal:cd.t5goal||'',date:cd.date||'',dur:cd.dur||'date',sessions:cd.sessions,minutes:cd.minutes,mode:cd.mode,wish:cd.wish||''}:{wish:'',goal:'endurance',ref:'none',palier:'',t5:'',vma:'',target:'',t5goal:'',date:'',dur:'8',sessions:2,minutes:30,mode:'course'}};
   renderCardioQuiz();
 }
 function renderCardioQuiz(){
   const a=cdQ.a,s=cdQ.step,N=3;
   const steps=[
-   ()=>`<h3>Ton objectif cardio</h3>${cdRadio('goal',CD_GOALS,a.goal)}`,
+   ()=>`<h3>Ton objectif cardio</h3>${cdRadio('goal',CD_GOALS,a.goal)}<label class="lbl">Tes attentes avec tes mots (facultatif)</label><textarea data-cq="wish" rows="2" placeholder="Ex. : palier 12 au Luc-Léger pour l'armée, ne plus être essoufflé en rando…">${esc(a.wish||'')}</textarea>`,
    ()=>`<h3>Ton niveau actuel</h3>${cdRadio('ref',CD_REFS,a.ref)}
      ${a.ref==='leger'?`<label class="lbl">Dernier palier complet<input inputmode="decimal" data-cq="palier" value="${esc(a.palier)}" placeholder="ex. 10"></label>`:''}
      ${a.ref==='5k'?`<label class="lbl">Temps sur 5 km (minutes)<input inputmode="decimal" data-cq="t5" value="${esc(a.t5)}" placeholder="ex. 26"></label>`:''}
@@ -1512,11 +1563,7 @@ function cardioQuizNext(){
     if(a.dur==='date'&&!(Date.parse(a.date)>Date.now()+20*864e5)){$('#qerr').textContent='Choisis une date dans au moins 3 semaines.';return}
   }
   if(cdQ.step<2){cdQ.step++;renderCardioQuiz();return}
-  const v=cdVmaFromRef(a),old=S.coach.cardio,today=new Date().toISOString().slice(0,10);
-  const cd={goal:a.goal,ref:a.ref,palier:a.palier,t5:a.t5,vmaIn:a.vma,vma:v||0,target:a.goal==='leger'&&a.target?+a.target:0,t5goal:a.t5goal,dur:a.dur,date:a.dur==='date'?a.date:(cdQ.edit&&old&&old.dur===a.dur&&old.date?old.date:new Date(Date.now()+(+a.dur)*7*864e5).toISOString().slice(0,10)),sessions:+a.sessions,minutes:+a.minutes,mode:a.goal==='leger'&&a.mode!=='course'&&a.mode!=='mix'?'mix':a.mode,
-    start:cdQ.edit&&old?old.start:new Date().toISOString(),log:old&&old.log||[],tests:old&&old.tests||[]};
-  if(v&&!cd.tests.some(t=>t.d===today))cd.tests.push({d:today,vma:v});
-  S.coach.cardio=cd;touch('coach');closeSheet();tab='coach';render();
+  const old=S.coach.cardio;S.coach.cardio=cdBuild(a,cdQ.edit,old);touch('coach');closeSheet();tab='coach';render();
   setTimeout(()=>{const el=document.getElementById('cardio');if(el)el.scrollIntoView({behavior:'smooth'})},50);
 }
 document.addEventListener('click',e=>{
@@ -1526,7 +1573,7 @@ document.addEventListener('click',e=>{
   switch(A){
     case 'cd-start':openCardioQuiz(false);break;
     case 'cd-edit':openCardioQuiz(true);break;
-    case 'cd-reset':ask('Supprimer ton plan cardio ?',[['Supprimer',()=>{delete c.cardio;touch('coach');render()},'danger'],['Annuler',null]]);break;
+    case 'cd-reset':ask('Supprimer ton plan cardio ?<br><small>Tes séances de cardio déjà faites restent dans ton historique.</small>',[['Supprimer',()=>{cdArchive(c);delete c.cardio;touch('coach');render()},'danger'],['Annuler',null]]);break;
     case 'cd-done':cdToggle(+t.dataset.i);break;
     case 'cd-test':{const p=num($('#cdtest').value);if(!(p>=1&&p<=21)){$('#cdtest').focus();return}const cd=c.cardio,d=new Date().toISOString().slice(0,10),v=cdPalierV(p);
       cd.tests=(cd.tests||[]).filter(x=>x.d!==d);cd.tests.push({d,vma:v});const old=cd.vma;cd.vma=v;touch('coach');const y=window.scrollY;render();window.scrollTo(0,y);
