@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 3.5 | 19 | Cardio intégré au programme : semaine type muscu + cardio (onglets Séance et Coach), séances dures placées sur les jours de repos et jamais la veille des jambes, sortie longue le week-end ; cocher une séance cardio depuis la semaine ; cardio compté dans l'historique et les stats Progrès |
 | 3.4 | 18 | Nombre de séances par semaine, mois et année : graphique sur 12 semaines / 12 mois / années, comparaison avec la période précédente, semaines d'affilée, moyenne par semaine, objectif du coach ; historique regroupé par mois |
 | 3.3 | 17 | Variation des exercices fondée sur les études : mêmes exercices pendant un bloc de 2 cycles, isolation renouvelée tous les 2 cycles, gros exercices tous les 3 cycles ou en cas de stagnation ; choix « garder / changer » au bilan ; distinction claire entre durée de l'objectif et programme en cours |
 | 3.2 | 16 | Échéances : le coach demande en combien de temps tu veux atteindre tes objectifs (muscu et cardio) et adapte le rythme (calories, kg par semaine, nombre de cycles, montée en charge du cardio), avec une alerte si le délai est trop court |

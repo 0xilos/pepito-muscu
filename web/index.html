@@ -86,6 +86,16 @@ nav button.live::after{content:"";position:absolute;top:7px;right:calc(50% - 16p
 .exrow .icon{width:36px}
 .hist .det{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .hist .det div{margin-bottom:6px}
+.week .wk{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.wd{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;background:var(--card2)}
+.wd.today{outline:1px solid var(--acc)}.wj{width:32px;font-weight:700;font-size:13px;color:var(--mut);padding-top:6px}.wd.today .wj{color:var(--acc)}
+.wi{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.wm,.wc{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px}
+.wm{border-left:3px solid var(--acc)}.wc{border-left:3px solid #f2a33a}.wc.hard{border-left-color:#ff6a5c}.wc.ok,.wm.ok{opacity:.55}
+.wc small,.wn{display:inline;font-size:11px}.wr{font-size:13px;color:var(--mut);padding:6px 0}
+.fb span.cd,.fb.cur span.cd{background:#f2a33a;border-radius:4px 4px 0 0;margin-bottom:1px}.fb span.cd+span{border-radius:0}
+.lg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 6px}.lg.mu{background:var(--acc)}.lg.cdl{background:#f2a33a}
+.cdh{border-left:3px solid #f2a33a}
 .sec{font-size:15px;margin:14px 0 8px;color:var(--mut,#aaa);font-weight:600}
 .freq .seg{display:flex;gap:4px;background:rgba(255,255,255,.05);border-radius:10px;padding:3px;margin-bottom:12px}
 .freq .seg button{flex:1;border:0;background:none;color:inherit;padding:7px;border-radius:8px;font:inherit;font-size:13px}
@@ -295,6 +305,7 @@ function viewStart(){
     <button class="btn ghost" data-act="newprog">Créer mon propre programme</button></div>`;
   }else{
     h+='<h2>Démarrer une séance</h2>';
+    if(S.coach&&S.coach.plan)h+=weekCard(true);
     const ss=sorted();
     S.programs.forEach(p=>{
       const last=ss.find(s=>s.programId===p.id);
@@ -336,7 +347,7 @@ function viewActive(){
 
 function viewProgs(){
   let h='<h2>Mes programmes</h2>';
-  if(S.programs.some(p=>p.coach))h+=`<div class="card" style="border-color:var(--acc)"><b>🎯 Programme Coach</b><small>Généré et mis à jour automatiquement chaque semaine. Retrouve-le dans l'onglet Coach.</small></div>`;
+  if(S.programs.some(p=>p.coach))h+=`<div class="card" style="border-color:var(--acc)"><b>🎯 Programme Coach</b><small>Généré et mis à jour automatiquement chaque semaine${S.coach&&S.coach.cardio?', cardio compris':''}. Retrouve-le dans l'onglet Coach.</small></div>`;
   if(!S.programs.filter(p=>!p.coach).length)h+='<div class="card muted">Aucun programme perso. Crée-en un, pars du modèle, ou laisse le Coach te faire un programme sur mesure.</div>';
   S.programs.filter(p=>!p.coach).forEach(p=>{
     h+=`<div class="card"><div class="row"><div class="ptitle">${esc(p.name)}</div><div><button class="icon" data-act="editprog" data-p="${p.id}">✎</button><button class="icon danger" data-act="delprog" data-p="${p.id}">🗑</button></div></div>`+
@@ -347,14 +358,15 @@ function viewProgs(){
 }
 
 function viewHist(){
-  const ss=sorted();const F=freqStats();
-  let h=`<div class="stats"><div class="stat"><b>${F.wk}</b><small>cette semaine</small></div><div class="stat"><b>${F.mo}</b><small>ce mois-ci</small></div><div class="stat"><b>${F.yr}</b><small>en ${new Date().getFullYear()}</small></div></div>`;
+  const F=freqStats();const ss=[...sorted(),...cardioLog().map((l,k)=>({cardio:1,id:'cd'+k,date:l.d.length===10?l.d+'T12:00':l.d,title:l.t,ic:l.ic||'🏃',dur:l.dur}))].sort((a,b)=>b.date.localeCompare(a.date));
+  let h=`<div class="stats"><div class="stat"><b>${F.wk}</b><small>cette semaine${F.cwk?' + '+F.cwk+' cardio':''}</small></div><div class="stat"><b>${F.mo}</b><small>ce mois-ci${F.cmo?' + '+F.cmo+' cardio':''}</small></div><div class="stat"><b>${F.yr}</b><small>en ${new Date().getFullYear()}${F.cyr?' + '+F.cyr+' cardio':''}</small></div></div>`;
   if(!ss.length)return h+'<div class="card muted">Tes séances terminées apparaîtront ici.</div>';
-  h+=`<small class="muted" style="display:block;margin:-4px 0 10px">${ss.length} séance${ss.length>1?'s':''} au total · plus de chiffres dans 📈 Progrès</small>`;
+  h+=`<small class="muted" style="display:block;margin:-4px 0 10px">${S.sessions.length} séance${S.sessions.length>1?'s':''} de muscu${F.ncd?' et '+F.ncd+' de cardio':''} au total · plus de chiffres dans 📈 Progrès</small>`;
   let curM='';
   ss.forEach(s=>{
     const mk=ymKey(new Date(s.date));
-    if(mk!==curM){curM=mk;const n=F.byMonth.get(mk)||0;h+=`<div class="mhead"><b>${monthName(mk)}</b><span>${n} séance${n>1?'s':''}</span></div>`}
+    if(mk!==curM){curM=mk;const n=F.byMonth.get(mk)||0,nc=F.cM.get(mk)||0;h+=`<div class="mhead"><b>${monthName(mk)}</b><span>${n} séance${n>1?'s':''}${nc?' + '+nc+' cardio':''}</span></div>`}
+    if(s.cardio){h+=`<div class="card hist cdh"><b>${s.ic} ${esc(s.title)}</b><small>${fmtDate(s.date)} · cardio · ≈ ${s.dur} min</small></div>`;return}
     h+=`<div class="card hist" data-act="toggle" data-id="${s.id}"><div class="row"><div><b>${esc(s.title)}</b><small>${fmtDate(s.date)} · ${fmtDur(s.duration)} · ${nSets(s)} séries · ${fmtW(vol(s))} kg</small></div><span class="muted">${openHist===s.id?'▾':'›'}</span></div>`;
     if(openHist===s.id){
       h+='<div class="det">'+s.exercises.map(e=>`<div><b>${esc(e.name)}</b><small>${e.sets.map(x=>fmtW(x.w)+' kg × '+x.r).join(' · ')}</small></div>`).join('')+
@@ -366,6 +378,62 @@ function viewHist(){
   return h;
 }
 
+/* ---------- Semaine type : muscu + cardio dans le même programme ---------- */
+const JOURS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const MU_SLOTS={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
+function cdHard(s){return !/Endurance|Sortie longue|Course \/ marche/.test(s.t)}
+function weekPlan(){
+  const c=S.coach;if(!c)return null;
+  const prog=S.programs.find(p=>p.id==='coach'),cd=c.cardio;
+  const mu=prog?prog.days:[],keys=c.profile&&CO_SPLITS[c.profile.days]||[];
+  const slots=JOURS.map(j=>({j,m:null,legs:false,c:[]}));
+  (MU_SLOTS[mu.length]||[]).forEach((d,k)=>{slots[d].m=mu[k];slots[d].legs=/^[LF]/.test(keys[k]||'')||/jambe|bas|legs|full/i.test(mu[k].name)});
+  if(!cd)return{slots,cd:null};
+  const wk=cdWeek(cd),ses=cdSessions(cd,wk),done=(cd.log||[]).filter(l=>l.w===wk);
+  const hard=ses.filter(cdHard),easy=ses.filter(s=>!cdHard(s)).sort((a,b)=>/longue/i.test(b.t)-/longue/i.test(a.t));
+  const free=i=>!slots[i].m&&!slots[i].c.length,nextLegs=i=>slots[(i+1)%7].legs,
+        nearHard=i=>[slots[(i+6)%7],slots[(i+1)%7]].some(x=>x.c.some(cdHard));
+  const place=(s,tests)=>{for(const ok of tests){const i=[0,1,2,3,4,5,6].find(ok);if(i!=null){slots[i].c.push({...s,ok:done.some(l=>l.i===s.i)});return}}};
+  // la séance test (Jour J) en fin de semaine, sinon séances dures : jour de repos, pas la veille des jambes, pas collées entre elles
+  hard.forEach(s=>place(s,/Jour J/.test(s.t)?[i=>i===5&&free(i),i=>i===6,i=>true]:[
+    i=>free(i)&&!nextLegs(i)&&!nearHard(i),i=>free(i)&&!nextLegs(i),i=>free(i),
+    i=>slots[i].m&&!slots[i].legs&&!nextLegs(i)&&!slots[i].c.length,i=>!slots[i].c.length,i=>true]));
+  // séances faciles : jours de repos d'abord (la sortie longue le week-end), sinon après la muscu
+  easy.forEach(s=>place(s,[...(/longue/i.test(s.t)?[i=>i>=5&&free(i)]:[]),i=>free(i),i=>!slots[i].c.length&&!slots[i].legs,i=>!slots[i].c.length,i=>true]));
+  return{slots,cd,wk,ses,done};
+}
+function weekCard(compact){
+  const W=weekPlan();if(!W)return '';
+  const today=(new Date().getDay()+6)%7,muDone=S.coach.plan&&S.coach.plan.done||0;
+  const nMu=W.slots.filter(s=>s.m).length,nCd=W.ses?W.ses.length:0,cdDone=W.done?W.done.length:0;
+  let h=`<div class="card week"><div class="row"><div><b>🗓️ Ta semaine${nCd?' : muscu + cardio':''}</b><small>${nMu} muscu (${Math.min(muDone,nMu)} faite${muDone>1?'s':''})${nCd?` · ${nCd} cardio (${cdDone} faite${cdDone>1?'s':''})`:''}</small></div></div><div class="wk">`;
+  W.slots.forEach((s,i)=>{
+    h+=`<div class="wd ${i===today?'today':''}"><span class="wj">${s.j}</span><div class="wi">`;
+    if(s.m){const ok=S.sessions.some(x=>x.programId==='coach'&&x.dayId===s.m.id&&new Date(x.date)>=weekStart(new Date()));
+      h+=`<button class="wm ${ok?'ok':''}" data-act="start" data-p="coach" data-d="${s.m.id}">${ok?'✓':'🏋️'} ${esc(s.m.name)}</button>`}
+    s.c.forEach(x=>{h+=`<button class="wc ${x.ok?'ok':''} ${cdHard(x)?'hard':''}" data-act="cd-open" data-i="${x.i}">${x.ok?'✓':x.ic} ${esc(x.t)} <small>${x.dur} min</small></button>`});
+    if(!s.m&&!s.c.length)h+='<span class="wr">Repos</span>';
+    if(s.m&&s.c.length)h+='<small class="wn">Muscu d\'abord, cardio après (ou 6 h plus tard)</small>';
+    h+='</div></div>';
+  });
+  h+='</div>';
+  if(!W.cd)h+=`<button class="btn ghost full" data-act="cd-start2" style="margin-top:10px">🏃 Ajouter du cardio à mon programme</button>`;
+  else if(!compact)h+=`<small style="margin-top:8px">Les séances dures (en rouge) tombent sur des jours de repos et jamais la veille des jambes. C'est une proposition : tu peux faire les séances dans l'ordre qui t'arrange, coche-les quand c'est fait.</small>`;
+  return h+'</div>';
+}
+function cdOpen(i){
+  const cd=S.coach&&S.coach.cardio;if(!cd)return;const wk=cdWeek(cd),s=cdSessions(cd,wk)[i];if(!s)return;
+  const ok=(cd.log||[]).some(l=>l.w===wk&&l.i===i);
+  ask(`<b style="font-size:18px">${s.ic} ${esc(s.t)}</b><small>≈ ${s.dur} min · semaine ${wk} de ton plan cardio</small><p style="margin:10px 0 6px">${esc(s.d)}</p><small class="tip">${esc(s.z)}</small>`,
+    [[ok?'Marquer comme pas faite':'✓ C\'est fait',()=>cdToggle(i),ok?'ghost':''],['Fermer',null]]);
+}
+function cdToggle(i){
+  const cd=S.coach.cardio,wk=cdWeek(cd);cd.log=cd.log||[];const k=cd.log.findIndex(l=>l.w===wk&&l.i===i);
+  if(k>=0)cd.log.splice(k,1);else{const s=cdSessions(cd,wk)[i];cd.log.push({w:wk,i,d:new Date().toISOString(),t:s.t,dur:s.dur,ic:s.ic})}
+  cd.log=cd.log.slice(-300);touch('coach');const y=window.scrollY;render();window.scrollTo(0,y);
+}
+function cardioLog(){return(S.coach&&S.coach.cardio&&S.coach.cardio.log||[]).filter(l=>l.d)}
+
 /* ---------- Fréquence des séances (semaine / mois / année) ---------- */
 let freqP='w';
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -375,8 +443,10 @@ function weekStart(d){const w=new Date(d);w.setHours(0,0,0,0);w.setDate(w.getDat
 function wkKey(d){return weekStart(d).toISOString().slice(0,10)}
 function freqStats(){
   const now=new Date(),byWeek=new Map(),byMonth=new Map(),byYear=new Map();
-  S.sessions.forEach(s=>{const d=new Date(s.date);if(isNaN(d))return;
-    [[byWeek,wkKey(d)],[byMonth,ymKey(d)],[byYear,String(d.getFullYear())]].forEach(([m,k])=>m.set(k,(m.get(k)||0)+1))});
+  const cW=new Map(),cM=new Map(),cY=new Map();
+  const add=(list,W,M,Y)=>list.forEach(dt=>{const d=new Date(dt);if(isNaN(d))return;
+    [[W,wkKey(d)],[M,ymKey(d)],[Y,String(d.getFullYear())]].forEach(([m,k])=>m.set(k,(m.get(k)||0)+1))});
+  add(S.sessions.map(s=>s.date),byWeek,byMonth,byYear);add(cardioLog().map(l=>l.d.length===10?l.d+'T12:00':l.d),cW,cM,cY);
   const ws=weekStart(now),pw=new Date(ws);pw.setDate(pw.getDate()-7);
   const pm=new Date(now.getFullYear(),now.getMonth()-1,1);
   const first=S.sessions.reduce((a,s)=>{const d=new Date(s.date);return isNaN(d)?a:(!a||d<a?d:a)},null);
@@ -384,7 +454,8 @@ function freqStats(){
   let streak=0;const c=new Date(ws);if(!byWeek.get(wkKey(c)))c.setDate(c.getDate()-7);
   while(byWeek.get(wkKey(c))){streak++;c.setDate(c.getDate()-7)}
   const weeks=first?Math.max(1,Math.ceil((ws-weekStart(first))/6048e5)+1):1;
-  return{byWeek,byMonth,byYear,first,streak,
+  return{byWeek,byMonth,byYear,cW,cM,cY,first,streak,ncd:cardioLog().length,
+    cwk:cW.get(wkKey(now))||0,cmo:cM.get(ymKey(now))||0,cyr:cY.get(String(now.getFullYear()))||0,
     wk:byWeek.get(wkKey(now))||0,pwk:byWeek.get(wkKey(pw))||0,
     mo:byMonth.get(ymKey(now))||0,pmo:byMonth.get(ymKey(pm))||0,
     yr:byYear.get(String(now.getFullYear()))||0,pyr:byYear.get(String(now.getFullYear()-1))||0,
@@ -396,28 +467,30 @@ function freqCard(){
   const diff=(a,b,lbl)=>{const d=a-b;return `<small class="${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d} vs ${lbl}</small>`};
   let bars=[],title,cur,prev,plbl,sub;
   if(freqP==='w'){
-    for(let i=11;i>=0;i--){const d=weekStart(now);d.setDate(d.getDate()-7*i);bars.push({l:d.getDate()+'/'+(d.getMonth()+1),n:F.byWeek.get(wkKey(d))||0,cur:i===0})}
+    for(let i=11;i>=0;i--){const d=weekStart(now);d.setDate(d.getDate()-7*i);bars.push({l:d.getDate()+'/'+(d.getMonth()+1),n:F.byWeek.get(wkKey(d))||0,c:F.cW.get(wkKey(d))||0,cur:i===0})}
     title='cette semaine';cur=F.wk;prev=F.pwk;plbl='sem. dernière';
     const left=Math.max(0,goal-F.wk);
     sub=goal?(left?`Objectif coach : ${goal} séances/sem. → encore <b>${left}</b> cette semaine`:`Objectif coach de ${goal} séances atteint cette semaine 💪`):`Record : ${F.bestW} séance${F.bestW>1?'s':''} en une semaine`;
   }else if(freqP==='m'){
-    for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);bars.push({l:MOIS[d.getMonth()].slice(0,3),n:F.byMonth.get(ymKey(d))||0,cur:i===0})}
+    for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);bars.push({l:MOIS[d.getMonth()].slice(0,3),n:F.byMonth.get(ymKey(d))||0,c:F.cM.get(ymKey(d))||0,cur:i===0})}
     title='ce mois-ci';cur=F.mo;prev=F.pmo;plbl='mois dernier';
     sub=`Record : ${F.bestM} séance${F.bestM>1?'s':''} en un mois`+(goal?` · objectif ≈ ${Math.round(goal*4.33)} / mois`:'');
   }else{
     const y0=F.first?F.first.getFullYear():now.getFullYear();
-    for(let y=Math.max(y0,now.getFullYear()-5);y<=now.getFullYear();y++)bars.push({l:String(y),n:F.byYear.get(String(y))||0,cur:y===now.getFullYear()});
+    for(let y=Math.max(y0,now.getFullYear()-5);y<=now.getFullYear();y++)bars.push({l:String(y),n:F.byYear.get(String(y))||0,c:F.cY.get(String(y))||0,cur:y===now.getFullYear()});
     title='en '+now.getFullYear();cur=F.yr;prev=F.pyr;plbl=String(now.getFullYear()-1);
     const start=new Date(now.getFullYear(),0,1),wks=Math.max(1,(now-start)/6048e5);
     sub=`Rythme ${now.getFullYear()} : ${(F.yr/wks).toFixed(1).replace('.',',')} séance/sem. · projection ≈ ${Math.round(F.yr/wks*52)} sur l'année`;
   }
-  const mx=Math.max(1,...bars.map(b=>b.n));
+  const mx=Math.max(1,...bars.map(b=>b.n+(b.c||0))),ccur=freqP==='w'?F.cwk:freqP==='m'?F.cmo:F.cyr,hasC=F.ncd>0;
   const seg=[['w','Semaine'],['m','Mois'],['y','Année']].map(([k,l])=>`<button class="${freqP===k?'on':''}" data-act="freqp" data-p="${k}">${l}</button>`).join('');
   return `<div class="card freq"><div class="seg">${seg}</div>
     <div class="fbig"><b>${cur}</b><div><span>séance${cur>1?'s':''} ${title}</span>${diff(cur,prev,plbl)}</div></div>
-    <div class="fbars">${bars.map(b=>`<div class="fb${b.cur?' cur':''}"><i>${b.n||''}</i><span style="height:${Math.round(b.n/mx*100)}%"></span><em>${b.l}</em></div>`).join('')}</div>
+    ${hasC?`<small style="margin:-4px 0 8px">+ <b style="color:#f2a33a">${ccur} cardio</b> ${title}</small>`:''}
+    <div class="fbars">${bars.map(b=>`<div class="fb${b.cur?' cur':''}"><i>${(b.n+(b.c||0))||''}</i>${b.c?`<span class="cd" style="height:${Math.round(b.c/mx*100)}%"></span>`:''}<span style="height:${Math.round(b.n/mx*100)}%"></span><em>${b.l}</em></div>`).join('')}</div>
+    ${hasC?'<small style="margin-bottom:6px"><span class="lg mu"></span> muscu <span class="lg cdl"></span> cardio</small>':''}
     <small class="muted">${sub}</small>
-    <div class="stats" style="margin:12px 0 0"><div class="stat"><b>${F.streak}</b><small>sem. d'affilée</small></div><div class="stat"><b>${F.avg.toFixed(1).replace('.',',')}</b><small>séances / sem. en moyenne</small></div><div class="stat"><b>${S.sessions.length}</b><small>au total</small></div></div></div>`;
+    <div class="stats" style="margin:12px 0 0"><div class="stat"><b>${F.streak}</b><small>sem. d'affilée</small></div><div class="stat"><b>${F.avg.toFixed(1).replace('.',',')}</b><small>séances / sem. en moyenne</small></div><div class="stat"><b>${S.sessions.length}</b><small>muscu au total${hasC?' · '+F.ncd+' cardio':''}</small></div></div></div>`;
 }
 
 function viewProgress(){
@@ -594,6 +667,8 @@ document.addEventListener('click',e=>{
     case 'rest-15':rest.end-=15000;tickRest();break;
     case 'rest+15':rest.end+=15000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);tickRest();break;
     case 'reststop':stopRest();break;
+    case 'cd-open':cdOpen(+t.dataset.i);break;
+    case 'cd-start2':tab='coach';render();openCardioQuiz(false);break;
     case 'freqp':freqP=t.dataset.p;render();break;
     case 'toggle':openHist=openHist===t.dataset.id?null:t.dataset.id;render();break;
     case 'delsess':{const s=S.sessions.find(x=>x.id===t.dataset.id);ask('Supprimer définitivement cette séance ?',[['Supprimer',()=>{S.sessions=S.sessions.filter(x=>x!==s);touch(monthKey(s.date));render()},'danger'],['Annuler',null]]);break}
@@ -1086,6 +1161,7 @@ function viewCoach(){
     <small>${pl.done||0} / ${P.days} séances faites cette semaine</small>
     <div class="cweeks">${Array.from({length:W},(_,i)=>`<span class="${i+1<pl.week?'ok':i+1===pl.week?'now':''}">${i+1===W?'D':'S'+(i+1)}</span>`).join('')}</div>
     <button class="btn full" data-act="c-go" style="margin-top:10px">Démarrer la prochaine séance</button></div>`;
+  h+=weekCard(false);
   const prog=S.programs.find(p=>p.id==='coach');
   if(prog)h+=prog.days.map(d=>`<div class="card"><b>${esc(d.name)}</b>${d.exercises.map(e=>`<div class="cex"><span>${esc(e.name)}</span><span class="muted">${e.sets} × ${esc(e.reps)}</span></div>`).join('')}</div>`).join('');
   h+=`<details class="card"><summary><b>Comment fonctionne ton programme ?</b></summary><small style="margin-top:8px">
@@ -1451,9 +1527,7 @@ document.addEventListener('click',e=>{
     case 'cd-start':openCardioQuiz(false);break;
     case 'cd-edit':openCardioQuiz(true);break;
     case 'cd-reset':ask('Supprimer ton plan cardio ?',[['Supprimer',()=>{delete c.cardio;touch('coach');render()},'danger'],['Annuler',null]]);break;
-    case 'cd-done':{const cd=c.cardio,wk=cdWeek(cd),i=+t.dataset.i;cd.log=cd.log||[];const k=cd.log.findIndex(l=>l.w===wk&&l.i===i);
-      if(k>=0)cd.log.splice(k,1);else{const s=cdSessions(cd,wk)[i];cd.log.push({w:wk,i,d:new Date().toISOString().slice(0,10),t:s.t,dur:s.dur})}
-      cd.log=cd.log.slice(-300);touch('coach');const y=window.scrollY;render();window.scrollTo(0,y);break}
+    case 'cd-done':cdToggle(+t.dataset.i);break;
     case 'cd-test':{const p=num($('#cdtest').value);if(!(p>=1&&p<=21)){$('#cdtest').focus();return}const cd=c.cardio,d=new Date().toISOString().slice(0,10),v=cdPalierV(p);
       cd.tests=(cd.tests||[]).filter(x=>x.d!==d);cd.tests.push({d,vma:v});const old=cd.vma;cd.vma=v;touch('coach');const y=window.scrollY;render();window.scrollTo(0,y);
       ask(`<b>Test enregistré : palier ${p} (VMA ${cdKmh(v)})</b><br><small>${old?(v>old?'Bravo, +'+fmtW(Math.round((v-old)*10)/10)+' km/h depuis le dernier test 🎉 ':v<old?'Un peu moins que la dernière fois : fatigue, météo, sommeil… ça arrive. ':'Stable. '):''}Tes allures et tes séances sont recalculées.</small>`,[['OK',null]]);break}
