@@ -19,6 +19,7 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
   - exercices qui changent à chaque cycle, volume ajusté par un bilan de fin de cycle ;
   - un espace pour décrire le physique que tu veux (esthétique, athlétique, massif, sec…) avec tes mots : le coach en déduit les muscles à prioriser ;
   - la durée du programme (calculée d'après ton poids visé et le rythme conseillé), la date de fin et la suite ;
+  - **cardio** : questionnaire (Luc-Léger, 5 km, 10 km, souffle, sèche, montagne), allures calculées sur ta VMA, plan semaine par semaine (80 % facile / 20 % intense, semaines allégées, affûtage avant le test), séances adaptées (endurance, seuil, VMA, navettes Luc-Léger, côtes, fractionné vélo/rameur), suivi et tests toutes les 4 semaines ;
   - suivi du poids et des perfs ;
   - une journée type de 3 à 5 repas avec des plats simples (porridge, poulet-riz, bolognaise maison, wraps thon, dahl…), des quantités calculées sur tes calories et des horaires ;
   - les prix Carrefour des ingrédients (relevés sur carrefour.fr, mis à jour chaque mois via `prix.json`), le coût de chaque repas et le budget nourriture du mois ;

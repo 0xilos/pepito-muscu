@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 3.1 | 15 | Coach : partie cardio (objectifs Luc-Léger, 5 km, 10 km, souffle, sèche, montagne), allures calculées sur la VMA, plan semaine par semaine 80/20 avec semaines allégées et affûtage, suivi des séances et des tests |
 | 3.0 | 14 | Prix Carrefour relevés sur carrefour.fr, mis à jour automatiquement (prix.json) ; conseils sur les compléments (créatine, whey, vitamine D, oméga-3, caféine) avec leurs prix |
 | 2.9 | 13 | Alimentation : prix approximatifs des ingrédients, coût de chaque repas, de la journée et du mois, astuces pour payer moins |
 | 2.8 | 12 | Alimentation : journée type avec plats simples, quantités calculées sur tes calories, horaires et conseils autour de la séance |
