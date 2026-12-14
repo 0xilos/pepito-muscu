@@ -699,7 +699,7 @@ function coBuildDays(c){
       sets=Math.max(1,Math.min(5,sets));
       if(deload)sets=Math.max(1,Math.ceil(sets/2));
       const first=si===0;
-      const rot=cat==='C'?Math.floor((meso-1)/2):(meso-1);
+      const rot=cat==='C'?(pl.rotC!=null?pl.rotC:Math.floor((meso-1)/3)):(pl.rotI!=null?pl.rotI:Math.floor((meso-1)/2));
       return{pat,cat,first,sets,rot:rot+rep};
     });
     const est=()=>5+slots.reduce((t,s)=>t+s.sets*(coRest(P.goal,s.cat,s.first)+45)/60,0);
@@ -839,11 +839,14 @@ function coRoadmapCard(c){
   const N=coNutrition(c);
   const next=N.phase==='masse'?'Ensuite : 1 à 2 cycles de maintien ou une mini-sèche pour affiner, puis une nouvelle prise de masse.':N.phase==='seche'?'Ensuite : 1 cycle de maintien en remontant doucement les calories, pour garder ta nouvelle silhouette, puis une prise de masse propre.':'Ensuite : le coach te proposera une prise de masse ou une sèche selon ton résultat.';
   const fd=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  return `<div class="card"><b>🗓️ Durée de ton programme</b>
+  const m=pl.meso,nextI=m%2===0?m+1:m+2,nextC=Math.ceil(m/3)*3+1;
+  return `<div class="card"><b>🗓️ Ton objectif et ton programme</b><small style="margin-top:4px">L'<b style="color:var(--txt)">objectif</b>, c'est le temps total pour arriver où tu veux. Ton <b style="color:var(--txt)">programme</b> (les exercices), lui, est renouvelé régulièrement en cours de route.</small>
    <div class="stats" style="margin:10px 0"><div class="stat"><b>${weeks}</b><small>semaines</small></div><div class="stat"><b>${total}</b><small>cycles de ${W} sem.</small></div><div class="stat"><b>${pct} %</b><small>accompli</small></div></div>
    <div class="cbar"><div style="width:${pct}%"></div></div>
    <small>Du ${fd(begin)} au <b style="color:var(--txt)">${fd(P.deadline?new Date(P.deadline):end)}</b>${P.deadline?'':' environ'} (${esc(T.why)}).</small>${coPaceHtml(N)}
    <div class="cweeks">${Array.from({length:total},(_,i)=>`<span class="${i+1<pl.meso?'ok':i+1===pl.meso?'now':''}">C${i+1}</span>`).join('')}</div>
+   <div class="cex" style="margin-top:8px"><span>🔁 Exercices d'isolation</span><span>changent au cycle ${nextI}</span></div>
+   <div class="cex"><span>🏋️ Gros exercices</span><span>cycle ${nextC} (ou avant si tu stagnes)</span></div>
    <small style="margin-top:8px">${esc(next)}</small></div>`;
 }
 function coWishCard(c){
@@ -1024,7 +1027,8 @@ function viewCoach(){
     • <b>Effort</b> : tu arrêtes chaque série à 1-3 reps de l'échec (« reps en réserve »). L'effort augmente au fil du cycle.<br>
     • <b>Progression</b> : quand tu atteins le haut de la fourchette de reps sur toutes les séries, la charge monte. L'appli te le dit à chaque séance.<br>
     • <b>Décharge</b> : la dernière semaine du cycle est allégée (moitié des séries) pour récupérer et repartir plus fort.<br>
-    • <b>Variété</b> : à chaque cycle, les exercices d'isolation changent et les gros exercices tous les 2 cycles, pour progresser sans stagner. Ton bilan ajuste le volume.</small></details>`;
+    • <b>Variété dosée</b> : tu gardes les mêmes exercices pendant un bloc de 2 cycles (≈ 10-12 semaines), assez longtemps pour faire monter les charges et mesurer tes progrès. Ensuite, les exercices d'isolation changent. Les gros exercices (squat, développé, tractions…) restent 3 cycles, ou changent plus tôt si tu stagnes. Changer trop souvent freine les progrès ; changer de temps en temps aide à développer tout le muscle.<br>
+    • <b>Bilan</b> : à la fin de chaque cycle, il ajuste le volume et te laisse choisir de garder ou de changer tes exercices.</small></details>`;
   // suivi
   h+=viewCardio(c);
   h+=coTrackCard(c,N);
@@ -1074,6 +1078,7 @@ function coReviewCard(c){
   <label class="lbl">Fatigue générale en fin de cycle</label><select id="rv-fat"><option value="1">Frais, j'aurais pu en faire plus</option><option value="2" selected>Bien, normal</option><option value="3">Fatigué</option><option value="4">Épuisé, je récupère mal</option></select>
   <label class="lbl">Douleurs aux articulations ?</label><select id="rv-pain"><option value="0">Non</option><option value="1">Oui, un peu</option></select>
   <label class="lbl">Séances trop longues ?</label><select id="rv-time"><option value="0">Non, ça va</option><option value="1">Oui</option></select>
+  <label class="lbl">Tes exercices</label><select id="rv-ex"><option value="auto">Laisser le coach décider (recommandé)</option><option value="keep">Garder les mêmes</option><option value="iso">Changer les exercices d'isolation</option><option value="all">Tout changer</option></select>
   <button class="btn full" data-act="c-review" style="margin-top:12px">Générer le cycle ${c.plan.meso+1}</button></div>`;
 }
 
@@ -1147,10 +1152,22 @@ function coReview(){
   else msg='Le volume reste le même, il te convient.';
   if(t&&f<4&&!p){adj=Math.max(-2,adj-1);msg='Séances trop longues : le coach retire une série par exercice.'}
   const begin=c.plan.begin||c.plan.start,total=c.plan.total||coTotalCycles(c).cyc,fin=c.plan.meso>=total;
-  c.plan={meso:c.plan.meso+1,week:1,done:0,volAdj:adj,start:new Date().toISOString(),begin,total:fin?total+2:total};
+  // variation des exercices : assez stable pour mesurer les progrès, changée quand c'est utile (Kassiano 2022)
+  const m=c.plan.meso,exc=($('#rv-ex')||{}).value||'auto';
+  let rI=c.plan.rotI!=null?c.plan.rotI:Math.floor((m-1)/2),rC=c.plan.rotC!=null?c.plan.rotC:Math.floor((m-1)/3),why='';
+  const stalled=lifts.length&&prog<=0;
+  if(exc==='keep'){why='Mêmes exercices, comme tu l\'as demandé.'}
+  else if(exc==='iso'){rI++;why='Nouveaux exercices d\'isolation, gros exercices conservés.'}
+  else if(exc==='all'){rI++;rC++;why='Tous les exercices changent.'}
+  else{
+    if(m%2===0){rI++;why='Nouveau bloc : les exercices d\'isolation changent.'}
+    if(stalled||m%3===0){rC++;why+=(why?' ':'')+(stalled?'Tes gros exercices stagnent : le coach les remplace par des variantes pour relancer la progression.':'Les gros exercices passent à une variante après 3 cycles.')}
+    if(!why)why='Mêmes exercices ce cycle-ci : tu progresses dessus, on continue (changer trop souvent freine les progrès).';
+  }
+  c.plan={meso:m+1,week:1,done:0,volAdj:adj,rotI:rI,rotC:rC,start:new Date().toISOString(),begin,total:fin?total+2:total};
   if(fin){coSyncProgram();touch('coach','programs');render();window.scrollTo(0,0);return ask(`<div style="text-align:center"><div style="font-size:40px">🏆</div><b style="font-size:19px">Programme terminé !</b><p class="muted">${total} cycles bouclés. ${esc(msg)} Le coach a prolongé de 2 cycles pour ne pas casser ta lancée. Tu peux aussi refaire le questionnaire pour changer de phase (prise de masse, sèche…).</p></div>`,[['Refaire le questionnaire',()=>openCoachQuiz(true)],['Continuer comme ça',null,'ghost']])}
   coSyncProgram();touch('coach','programs');render();window.scrollTo(0,0);
-  ask(`<b>Cycle ${c.plan.meso} généré 🚀</b><br><small>${esc(msg)} ${lifts.length?'Progression moyenne de tes gros exercices : '+(prog>=0?'+':'')+fmtW(Math.round(prog*10)/10)+' %. ':''}Nouveaux exercices d'isolation${(c.plan.meso-1)%2===0?' et nouveaux gros exercices':''} pour relancer la progression.</small>`,[['Super',null]]);
+  ask(`<b>Cycle ${c.plan.meso} généré 🚀</b><br><small>${esc(msg)} ${lifts.length?'Progression moyenne de tes gros exercices : '+(prog>=0?'+':'')+fmtW(Math.round(prog*10)/10)+' %. ':''}${esc(why)}</small>`,[['Super',null]]);
 }
 function coNextSession(){
   const p=S.programs.find(x=>x.id==='coach');if(!p)return;

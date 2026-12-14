@@ -16,7 +16,7 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
   - 10 à 20 séries par muscle et par semaine, chaque muscle 2 fois par semaine ;
   - effort mesuré en « reps en réserve », de plus en plus intense au fil du cycle, puis une semaine de décharge ;
   - progression double : la charge conseillée monte quand tu atteins le haut de la fourchette de reps ;
-  - exercices qui changent à chaque cycle, volume ajusté par un bilan de fin de cycle ;
+  - variation dosée des exercices (mêmes exercices pendant ≈ 10-12 semaines, isolation renouvelée tous les 2 cycles, gros exercices tous les 3 cycles ou quand tu stagnes), volume ajusté par un bilan de fin de cycle ;
   - un espace pour décrire le physique que tu veux (esthétique, athlétique, massif, sec…) avec tes mots : le coach en déduit les muscles à prioriser ;
   - une **échéance** (1 mois, 3 mois, 6 mois, 1 an ou une date) : le coach cale le nombre de cycles, ton rythme de prise ou de perte de poids et la montée en charge du cardio sur ce délai, et te prévient si c'est trop court pour rester en bonne santé ;
   - la durée du programme (calculée d'après ton poids visé et le rythme conseillé), la date de fin et la suite ;
