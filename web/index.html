@@ -89,6 +89,8 @@ nav button.live::after{content:"";position:absolute;top:7px;right:calc(50% - 16p
 .dday.today{border-color:var(--acc)}.dname{font-size:17px}.dday .tag{background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle}
 .dmu{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border-left:3px solid var(--acc)}
 .dcd{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border-left:3px solid #f2a33a}.dcd.hard{border-left-color:#ff6a5c}.dcd.ok b{color:#9fe0b5}
+.cdhead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px;padding-top:12px;border-top:1px solid var(--line)}
+.day.cdday{border-left:3px solid #f2a33a}.day.cdday.next{border-color:#f2a33a}.day.cdday .tag{background:#f2a33a;color:#111}.day.cdday.ok{opacity:.55}
 .week .wk{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .wd{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;background:var(--card2)}
 .wd.today{outline:1px solid var(--acc)}.wj{width:32px;font-weight:700;font-size:13px;color:var(--mut);padding-top:6px}.wd.today .wj{color:var(--acc)}
@@ -317,7 +319,7 @@ function viewStart(){
       else if(p.days.length)nextId=p.days[0].id;
       h+=`<div class="card"><div class="ptitle">${esc(p.name)}</div><div class="days">`+
         p.days.map(d=>`<button class="day ${d.id===nextId?'next':''}" data-act="start" data-p="${p.id}" data-d="${d.id}">${d.id===nextId?'<span class="tag">À suivre</span>':''}<b>${esc(d.name)}</b><small>${d.exercises.length} exercice${d.exercises.length>1?'s':''}</small></button>`).join('')+
-        '</div></div>';
+        '</div>'+(p.id==='coach'?cardioDays():'')+'</div>';
     });
   }
   h+=`<button class="btn ghost full" data-act="start">+ Séance libre (sans programme)</button>`;
@@ -424,6 +426,13 @@ function dayDetails(){
     h+='</div>';
   });
   return h;
+}
+function cardioDays(){
+  const W=weekPlan();if(!W||!W.cd)return '';
+  const list=[];W.slots.forEach((s,i)=>s.c.forEach(x=>list.push({...x,j:JOURS_L[i]})));
+  const nxt=list.find(x=>!x.ok);
+  return `<div class="cdhead"><b>🏃 Cardio · semaine ${W.wk}</b><small>${list.filter(x=>x.ok).length}/${list.length} fait${list.length>1?'s':''}</small></div><div class="days">`+
+    list.map(x=>`<button class="day cdday ${x.ok?'ok':''} ${x===nxt?'next':''}" data-act="cd-open" data-i="${x.i}">${x===nxt?'<span class="tag">À suivre</span>':''}<b>${x.ok?'✓':x.ic} ${esc(x.t)}</b><small>${x.j} · ${x.dur} min${cdHard(x)?' · dure':''}</small></button>`).join('')+'</div>';
 }
 function weekCard(compact){
   const W=weekPlan();if(!W)return '';

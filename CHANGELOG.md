@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 3.8 | 22 | Onglet Séance : le cardio de la semaine s'affiche dans la carte du programme Coach, sous les jours de muscu (jour prévu, durée, « À suivre », coché quand c'est fait) ; toucher une séance cardio ouvre son détail avec « C'est fait » |
 | 3.7 | 21 | Onglet Coach : « Le détail de ta semaine » jour par jour, avec la muscu ET le cardio de chaque jour (description, allure, bouton Fait), « Aujourd'hui » mis en avant, bouton Démarrer pour la muscu ; toucher un jour dans la semaine y amène directement |
 | 3.6 | 20 | Étape « Ton cardio » dans le questionnaire du Coach : envie de cardio (aucun, santé, objectif précis), attentes écrites avec tes mots (le coach propose l'objectif correspondant), niveau, délai, séances, durée et type ; le plan cardio n'est plus perdu quand on refait le questionnaire ; les séances de cardio faites restent dans l'historique même si on supprime le plan |
 | 3.5 | 19 | Cardio intégré au programme : semaine type muscu + cardio (onglets Séance et Coach), séances dures placées sur les jours de repos et jamais la veille des jambes, sortie longue le week-end ; cocher une séance cardio depuis la semaine ; cardio compté dans l'historique et les stats Progrès |
