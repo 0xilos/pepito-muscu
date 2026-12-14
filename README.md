@@ -18,6 +18,7 @@ Ou directement : [PepitoMuscu.apk (dernière version)](https://github.com/0xilos
   - progression double : la charge conseillée monte quand tu atteins le haut de la fourchette de reps ;
   - exercices qui changent à chaque cycle, volume ajusté par un bilan de fin de cycle ;
   - un espace pour décrire le physique que tu veux (esthétique, athlétique, massif, sec…) avec tes mots : le coach en déduit les muscles à prioriser ;
+  - une **échéance** (1 mois, 3 mois, 6 mois, 1 an ou une date) : le coach cale le nombre de cycles, ton rythme de prise ou de perte de poids et la montée en charge du cardio sur ce délai, et te prévient si c'est trop court pour rester en bonne santé ;
   - la durée du programme (calculée d'après ton poids visé et le rythme conseillé), la date de fin et la suite ;
   - **cardio** : questionnaire (Luc-Léger, 5 km, 10 km, souffle, sèche, montagne), allures calculées sur ta VMA, plan semaine par semaine (80 % facile / 20 % intense, semaines allégées, affûtage avant le test), séances adaptées (endurance, seuil, VMA, navettes Luc-Léger, côtes, fractionné vélo/rameur), suivi et tests toutes les 4 semaines ;
   - suivi du poids et des perfs ;
