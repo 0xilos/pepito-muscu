@@ -2,6 +2,7 @@
 
 | Version | Code | Changements |
 |---|---|---|
+| 3.4 | 18 | Nombre de séances par semaine, mois et année : graphique sur 12 semaines / 12 mois / années, comparaison avec la période précédente, semaines d'affilée, moyenne par semaine, objectif du coach ; historique regroupé par mois |
 | 3.3 | 17 | Variation des exercices fondée sur les études : mêmes exercices pendant un bloc de 2 cycles, isolation renouvelée tous les 2 cycles, gros exercices tous les 3 cycles ou en cas de stagnation ; choix « garder / changer » au bilan ; distinction claire entre durée de l'objectif et programme en cours |
 | 3.2 | 16 | Échéances : le coach demande en combien de temps tu veux atteindre tes objectifs (muscu et cardio) et adapte le rythme (calories, kg par semaine, nombre de cycles, montée en charge du cardio), avec une alerte si le délai est trop court |
 | 3.1 | 15 | Coach : partie cardio (objectifs Luc-Léger, 5 km, 10 km, souffle, sèche, montagne), allures calculées sur la VMA, plan semaine par semaine 80/20 avec semaines allégées et affûtage, suivi des séances et des tests |

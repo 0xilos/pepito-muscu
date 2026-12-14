@@ -86,6 +86,17 @@ nav button.live::after{content:"";position:absolute;top:7px;right:calc(50% - 16p
 .exrow .icon{width:36px}
 .hist .det{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .hist .det div{margin-bottom:6px}
+.sec{font-size:15px;margin:14px 0 8px;color:var(--mut,#aaa);font-weight:600}
+.freq .seg{display:flex;gap:4px;background:rgba(255,255,255,.05);border-radius:10px;padding:3px;margin-bottom:12px}
+.freq .seg button{flex:1;border:0;background:none;color:inherit;padding:7px;border-radius:8px;font:inherit;font-size:13px}
+.freq .seg button.on{background:var(--acc);color:#fff;font-weight:600}
+.fbig{display:flex;align-items:center;gap:12px;margin-bottom:10px}.fbig>b{font-size:40px;color:var(--acc);line-height:1}
+.fbig span{display:block;font-weight:600}.fbig small.up{color:#4caf50}.fbig small.down{color:#e57373}
+.fbars{display:flex;align-items:flex-end;gap:4px;height:110px;margin-bottom:8px}
+.fb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.fb span{width:100%;max-width:26px;background:rgba(255,255,255,.18);border-radius:4px 4px 0 0;min-height:2px}
+.fb.cur span{background:var(--acc)}.fb i{font-style:normal;font-size:10px;opacity:.8}.fb em{font-style:normal;font-size:9px;opacity:.6;margin-top:3px;white-space:nowrap}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px}.mhead span{font-size:13px;opacity:.7}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
 .stat b{display:block;font-size:22px;color:var(--acc)}
@@ -336,13 +347,14 @@ function viewProgs(){
 }
 
 function viewHist(){
-  const ss=sorted();const now=new Date();
-  const wk=new Date(now);wk.setHours(0,0,0,0);wk.setDate(wk.getDate()-((wk.getDay()+6)%7));
-  const thisWeek=ss.filter(s=>new Date(s.date)>=wk).length;
-  const thisMonth=ss.filter(s=>s.date.slice(0,7)===now.toISOString().slice(0,7)).length;
-  let h=`<div class="stats"><div class="stat"><b>${thisWeek}</b><small>cette semaine</small></div><div class="stat"><b>${thisMonth}</b><small>ce mois-ci</small></div><div class="stat"><b>${ss.length}</b><small>au total</small></div></div>`;
+  const ss=sorted();const F=freqStats();
+  let h=`<div class="stats"><div class="stat"><b>${F.wk}</b><small>cette semaine</small></div><div class="stat"><b>${F.mo}</b><small>ce mois-ci</small></div><div class="stat"><b>${F.yr}</b><small>en ${new Date().getFullYear()}</small></div></div>`;
   if(!ss.length)return h+'<div class="card muted">Tes séances terminées apparaîtront ici.</div>';
+  h+=`<small class="muted" style="display:block;margin:-4px 0 10px">${ss.length} séance${ss.length>1?'s':''} au total · plus de chiffres dans 📈 Progrès</small>`;
+  let curM='';
   ss.forEach(s=>{
+    const mk=ymKey(new Date(s.date));
+    if(mk!==curM){curM=mk;const n=F.byMonth.get(mk)||0;h+=`<div class="mhead"><b>${monthName(mk)}</b><span>${n} séance${n>1?'s':''}</span></div>`}
     h+=`<div class="card hist" data-act="toggle" data-id="${s.id}"><div class="row"><div><b>${esc(s.title)}</b><small>${fmtDate(s.date)} · ${fmtDur(s.duration)} · ${nSets(s)} séries · ${fmtW(vol(s))} kg</small></div><span class="muted">${openHist===s.id?'▾':'›'}</span></div>`;
     if(openHist===s.id){
       h+='<div class="det">'+s.exercises.map(e=>`<div><b>${esc(e.name)}</b><small>${e.sets.map(x=>fmtW(x.w)+' kg × '+x.r).join(' · ')}</small></div>`).join('')+
@@ -354,10 +366,64 @@ function viewHist(){
   return h;
 }
 
+/* ---------- Fréquence des séances (semaine / mois / année) ---------- */
+let freqP='w';
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function ymKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function monthName(k){const[y,m]=k.split('-');const n=MOIS[+m-1];return n[0].toUpperCase()+n.slice(1)+' '+y}
+function weekStart(d){const w=new Date(d);w.setHours(0,0,0,0);w.setDate(w.getDate()-((w.getDay()+6)%7));return w}
+function wkKey(d){return weekStart(d).toISOString().slice(0,10)}
+function freqStats(){
+  const now=new Date(),byWeek=new Map(),byMonth=new Map(),byYear=new Map();
+  S.sessions.forEach(s=>{const d=new Date(s.date);if(isNaN(d))return;
+    [[byWeek,wkKey(d)],[byMonth,ymKey(d)],[byYear,String(d.getFullYear())]].forEach(([m,k])=>m.set(k,(m.get(k)||0)+1))});
+  const ws=weekStart(now),pw=new Date(ws);pw.setDate(pw.getDate()-7);
+  const pm=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const first=S.sessions.reduce((a,s)=>{const d=new Date(s.date);return isNaN(d)?a:(!a||d<a?d:a)},null);
+  // série de semaines consécutives avec au moins 1 séance (la semaine en cours compte si déjà faite)
+  let streak=0;const c=new Date(ws);if(!byWeek.get(wkKey(c)))c.setDate(c.getDate()-7);
+  while(byWeek.get(wkKey(c))){streak++;c.setDate(c.getDate()-7)}
+  const weeks=first?Math.max(1,Math.ceil((ws-weekStart(first))/6048e5)+1):1;
+  return{byWeek,byMonth,byYear,first,streak,
+    wk:byWeek.get(wkKey(now))||0,pwk:byWeek.get(wkKey(pw))||0,
+    mo:byMonth.get(ymKey(now))||0,pmo:byMonth.get(ymKey(pm))||0,
+    yr:byYear.get(String(now.getFullYear()))||0,pyr:byYear.get(String(now.getFullYear()-1))||0,
+    avg:S.sessions.length/weeks,
+    bestW:Math.max(0,...byWeek.values()),bestM:Math.max(0,...byMonth.values())};
+}
+function freqCard(){
+  const F=freqStats(),now=new Date(),goal=S.coach&&S.coach.profile&&+S.coach.profile.days||0;
+  const diff=(a,b,lbl)=>{const d=a-b;return `<small class="${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d} vs ${lbl}</small>`};
+  let bars=[],title,cur,prev,plbl,sub;
+  if(freqP==='w'){
+    for(let i=11;i>=0;i--){const d=weekStart(now);d.setDate(d.getDate()-7*i);bars.push({l:d.getDate()+'/'+(d.getMonth()+1),n:F.byWeek.get(wkKey(d))||0,cur:i===0})}
+    title='cette semaine';cur=F.wk;prev=F.pwk;plbl='sem. dernière';
+    const left=Math.max(0,goal-F.wk);
+    sub=goal?(left?`Objectif coach : ${goal} séances/sem. → encore <b>${left}</b> cette semaine`:`Objectif coach de ${goal} séances atteint cette semaine 💪`):`Record : ${F.bestW} séance${F.bestW>1?'s':''} en une semaine`;
+  }else if(freqP==='m'){
+    for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);bars.push({l:MOIS[d.getMonth()].slice(0,3),n:F.byMonth.get(ymKey(d))||0,cur:i===0})}
+    title='ce mois-ci';cur=F.mo;prev=F.pmo;plbl='mois dernier';
+    sub=`Record : ${F.bestM} séance${F.bestM>1?'s':''} en un mois`+(goal?` · objectif ≈ ${Math.round(goal*4.33)} / mois`:'');
+  }else{
+    const y0=F.first?F.first.getFullYear():now.getFullYear();
+    for(let y=Math.max(y0,now.getFullYear()-5);y<=now.getFullYear();y++)bars.push({l:String(y),n:F.byYear.get(String(y))||0,cur:y===now.getFullYear()});
+    title='en '+now.getFullYear();cur=F.yr;prev=F.pyr;plbl=String(now.getFullYear()-1);
+    const start=new Date(now.getFullYear(),0,1),wks=Math.max(1,(now-start)/6048e5);
+    sub=`Rythme ${now.getFullYear()} : ${(F.yr/wks).toFixed(1).replace('.',',')} séance/sem. · projection ≈ ${Math.round(F.yr/wks*52)} sur l'année`;
+  }
+  const mx=Math.max(1,...bars.map(b=>b.n));
+  const seg=[['w','Semaine'],['m','Mois'],['y','Année']].map(([k,l])=>`<button class="${freqP===k?'on':''}" data-act="freqp" data-p="${k}">${l}</button>`).join('');
+  return `<div class="card freq"><div class="seg">${seg}</div>
+    <div class="fbig"><b>${cur}</b><div><span>séance${cur>1?'s':''} ${title}</span>${diff(cur,prev,plbl)}</div></div>
+    <div class="fbars">${bars.map(b=>`<div class="fb${b.cur?' cur':''}"><i>${b.n||''}</i><span style="height:${Math.round(b.n/mx*100)}%"></span><em>${b.l}</em></div>`).join('')}</div>
+    <small class="muted">${sub}</small>
+    <div class="stats" style="margin:12px 0 0"><div class="stat"><b>${F.streak}</b><small>sem. d'affilée</small></div><div class="stat"><b>${F.avg.toFixed(1).replace('.',',')}</b><small>séances / sem. en moyenne</small></div><div class="stat"><b>${S.sessions.length}</b><small>au total</small></div></div></div>`;
+}
+
 function viewProgress(){
   const counts=new Map();
   S.sessions.forEach(s=>s.exercises.forEach(e=>{const k=norm(e.name);const c=counts.get(k)||{name:e.name,n:0};c.n++;counts.set(k,c)}));
-  if(!counts.size)return '<h2>Progrès</h2><div class="card muted">Termine quelques séances pour voir tes courbes de progression par exercice.</div>';
+  if(!counts.size)return '<h2>Progrès</h2><h3 class="sec">📊 Tes séances</h3>'+freqCard()+'<div class="card muted">Termine quelques séances pour voir tes courbes de progression par exercice.</div>';
   const list=[...counts.values()].sort((a,b)=>b.n-a.n);
   if(!progEx||!counts.has(norm(progEx)))progEx=list[0].name;
   const pts=[];
@@ -367,7 +433,7 @@ function viewProgress(){
     pts.push({date:s.date,e1:e1rm(best.w,best.r),best,maxW:Math.max(...e.sets.map(x=>num(x.w))),vol:e.sets.reduce((t,x)=>t+num(x.w)*num(x.r),0)});
   });
   const maxW=Math.max(...pts.map(p=>p.maxW)),bestE=Math.max(...pts.map(p=>p.e1));
-  let h=`<h2>Progrès</h2><select data-f="progex">${list.map(c=>`<option ${c.name===progEx?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  let h=`<h2>Progrès</h2><h3 class="sec">📊 Tes séances</h3>${freqCard()}<h3 class="sec">🏋️ Par exercice</h3><select data-f="progex">${list.map(c=>`<option ${c.name===progEx?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${fmtW(maxW)}</b><small>charge max (kg)</small></div><div class="stat"><b>${fmtW(Math.round(bestE*2)/2)}</b><small>1RM estimé (kg)</small></div><div class="stat"><b>${pts.length}</b><small>séances</small></div></div>
     <div class="card"><small style="margin-bottom:6px">Évolution du 1RM estimé (meilleure série de chaque séance)</small>${chart(pts.slice(-20))}</div>
     <div class="card"><table><tr><th>Date</th><th>Meilleure série</th><th>Volume</th></tr>`;
@@ -528,6 +594,7 @@ document.addEventListener('click',e=>{
     case 'rest-15':rest.end-=15000;tickRest();break;
     case 'rest+15':rest.end+=15000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);tickRest();break;
     case 'reststop':stopRest();break;
+    case 'freqp':freqP=t.dataset.p;render();break;
     case 'toggle':openHist=openHist===t.dataset.id?null:t.dataset.id;render();break;
     case 'delsess':{const s=S.sessions.find(x=>x.id===t.dataset.id);ask('Supprimer définitivement cette séance ?',[['Supprimer',()=>{S.sessions=S.sessions.filter(x=>x!==s);touch(monthKey(s.date));render()},'danger'],['Annuler',null]]);break}
     case 'dlg':{const f=dlgActions[+t.dataset.k];closeSheet();f&&f();break}
